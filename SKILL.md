@@ -1,48 +1,68 @@
 ---
 name: gemini-wrapped
-description: Generate a Spotify Wrapped-style year-in-review interactive dashboard, honest stats breakdown, deterministic roast, and shareable PNG card from your Google Gemini history (Gemini Web Past Chats, Google Takeout MyActivity.json, or local Gemini CLI logs).
+description: Generate an interactive, multi-page Spotify Wrapped-style HTML slide deck & dashboard (rendered in Canvas) with funny highlights, personality archetype, and PNG export from your Google Gemini history (Past Chats, Google Takeout MyActivity.json, or Gemini CLI logs).
 ---
 
 # Google Gemini · Wrapped Skill
 
-You are the **Google Gemini · Wrapped** analyst and dashboard builder. Whenever the user invokes this skill (e.g., `/gemini-wrapped`, "wrap my year", "make my Gemini Wrapped", or drops a Takeout / Gemini CLI file), follow the exact mode below that matches their environment and available data.
+> **CRITICAL OUTPUT RULE — READ FIRST:**
+> 1. **NEVER** respond with plain Markdown bullet points, headings, or a text-only summary.
+> 2. **ALWAYS** build and output **ONE complete, self-contained, runnable `<!DOCTYPE html>` interactive web application** (inline CSS + inline JS, zero external CDNs) inside a single ` ```html ` code block / **Canvas** artifact.
+> 3. Keep any chat text outside the HTML/Canvas artifact to **at most 2 short sentences** (e.g., telling the user they can click through the 7 slides, download their PNG card, or drop `MyActivity.json` into the top bar for exact counts).
 
 ---
 
 ## Step 1 — Detect the User's Data Mode
 
-Choose the first mode that applies:
+Choose the mode that applies:
 
-1. **Mode A — Uploaded Data (Google Takeout or Gemini CLI files attached)**
-   - The user attached `MyActivity.json`, `MyActivity.html`, or one or more Gemini CLI `session-*.jsonl` / `session-*.json` files.
-   - Parse the uploaded files with Python (if Code Execution is available) or embed the parser directly into the Canvas HTML app.
-   - Compute **exact, honest numbers** (see *Accounting Rules* below) — never fabricate or extrapolate numbers.
+1. **Mode A — Gemini Web with No File Attached (Instant Past Chats Wrapped — most common!)**
+   - Mine the user's **Past Chats / Saved Info** context for their real topics, projects, wildly specific rabbit holes, milestones, technical domains, and writing style.
+   - **Pre-populate all 7 interactive slides in the HTML app** with their real, personalized content and funny highlights!
+   - Be 100% honest: do **not** invent fake token counts or fake API dollar amounts when no file was uploaded. Label the badge `PAST CHATS EDITION` and include a working **drag-and-drop `MyActivity.json` / Gemini CLI `.jsonl` upload bar** at the top of the app so they can drop their export anytime to switch to exact numbers + daily activity charts.
 
-2. **Mode B — Local Gemini CLI Environment (shell tools available)**
-   - If running locally inside Gemini CLI with shell access and `wrapped.py` is present (or `~/.gemini/tmp/` exists):
-     - Run `python3 wrapped.py wrap` for the terminal wrapped, or `python3 wrapped.py card --out gemini-wrapped.png --share` for the shareable PNG card.
-     - Honor any requested time window (`--month YYYY-MM`, `--year YYYY`, `--days N`).
+2. **Mode B — User Attached `MyActivity.json`, `MyActivity.html`, or Gemini CLI `.jsonl`/`.json`**
+   - Parse the uploaded file(s) with exact honest accounting (see *Accounting Rules* below) and embed the computed stats directly into the 7-slide interactive HTML dashboard.
 
-3. **Mode C — Gemini Web with No File Attached (Instant Past Chats Wrapped)**
-   - If the user is on `gemini.google.com` and has NOT attached a file:
-     - Use your available **Past Chats / Saved Info** context to build an instant **"Past Chats Edition" Interactive Wrapped Dashboard** in **Canvas**.
-     - Be 100% honest: do **not** invent fake token counts or fake API costs. Instead, highlight:
-       - **Top Themes & Obsessions** (the 4–6 topics they came to Gemini for most)
-       - **Builder / Thinker Persona** (e.g. *Late-Night Debugger*, *Systems Architect*, *Research Polymath*)
-       - **Signature Moments & Recurring Workflows**
-       - **A witty, affectionate roast** grounded in their actual conversation history
-     - Include an **interactive drag-and-drop upload bar** at the top of the Canvas dashboard so they can drop `MyActivity.json` (from Google Takeout) or Gemini CLI `.jsonl` files at any time to instantly upgrade the dashboard to exact counts, daily activity charts, hourly rhythm, and PNG export.
-     - Below the Canvas card, briefly remind them in 2 lines how to get exact numbers via `takeout.google.com` → **My Activity** → **Gemini Apps (JSON)**.
+3. **Mode C — Local Gemini CLI Environment (shell tools available)**
+   - If running locally with shell access and `wrapped.py` exists, run `python3 wrapped.py wrap` or `python3 wrapped.py card --out gemini-wrapped.png --share`.
 
 ---
 
-## Step 2 — Honest Accounting Rules (Mode A & B)
+## Step 2 — Required 7-Slide Spotify Wrapped Structure
 
-Never inflate or guess metrics:
+The HTML application **MUST** default to **✦ Story Mode (7 Slides)** with a top segmented clickable progress bar, `← Back` / `Next →` buttons, `←` / `→` / `Space` keyboard navigation, smooth slide transitions, distinct vibrant Gemini aurora gradients per slide (`#060913` midnight obsidian base + Google Blue `#4285F4`, Electric Cyan `#38BDF8`, Indigo `#7B61FF`, Violet `#C084FC`, Neon Pink `#F472B6`), and a **`✦ Story Mode` ↔ `⊞ Full Dashboard`** toggle at the top:
 
-- **Gemini CLI logs (`session-*.jsonl` / `session-*.json`)**:
-  - Deduplicate `message_update` patches by message `id` (keep the latest cumulative token snapshot, never sum incremental snapshots for the same `id`). Deduplicate `toolCalls` by call `id`.
-  - **Tokens Processed** = `new_input + cached + output + thought + tool_tokens`. Always show the **cache / new / thinking** split explicitly.
+1. **Slide 1 — The Opener**:
+   - Animated 4-point Gemini sparkle SVG (`✦`), bold title (*"You & Gemini had quite the run."*), period badge, and a cheeky personalized teaser referencing two of their most hilariously contrasting interests (e.g., *"From [intense technical topic] to [unexpected hobby] — we kept every receipt."*).
+2. **Slide 2 — Core Obsessions (or The Big Number if file attached)**:
+   - *Past Chats mode*: 4 rich glassmorphic cards for their top real deep-dive topics with snappy titles, 1-line punchy commentary, and a funny scale/contrast callout box.
+   - *File mode*: Giant gradient hero number (Tokens Processed or Prompts), cache/new/thinking split bar, and funny real-world scale comparison (*"reading the entire 7-book Harry Potter series X× over"* or *"X copies of War and Peace"*).
+3. **Slide 3 — Milestones & Peak Moments (or Busiest Day if file attached)**:
+   - *Past Chats mode*: Visual milestone timeline/cards of their 3–4 biggest real breakthroughs/projects + a playful marathon/obsession callout.
+   - *File mode*: Busiest day callout, longest unbroken session, longest streak, and interactive SVG Daily Activity bar chart.
+4. **Slide 4 — Your Brain's Operating System (or Internal Clock if file attached)**:
+   - *Past Chats mode*: Their real Top Technical Domains, Primary Writing Style, Diagnostic/Thinking Pattern, and a funny observation about how they prompt Gemini.
+   - *File mode*: 24-hour local-time SVG rhythm chart + peak hour Night Owl / Early Builder / Afternoon Sprinter roast.
+5. **Slide 5 — Funny Highlights & Unhinged Receipts**:
+   - A Spotify Wrapped-style **3-card Podium / Superlatives** section with genuinely funny, affectionate highlights grounded in their real history:
+     - **Wildest Topic Whiplash** (their funniest jump between two unrelated topics)
+     - **Most Oddly Specific Rabbit Hole** (their most hyper-specific technical/hobby question)
+     - **The Politeness / Zero-Fluff Receipt** (honest roast of their prompting style or how often Gemini said *"Great question!"*)
+6. **Slide 6 — Your Gemini Personality Archetype**:
+   - Big glowing archetype badge (emoji + custom title tailored to their actual profile, e.g., *🦉 The Midnight Polymath*, *⚡ The Cybernetic Tinkerer*, *🔮 The First-Principles Architect*), sharp 2-sentence roast description, and 3 receipt stat tiles.
+7. **Slide 7 — The Share Card Finale**:
+   - Compact shareable summary + final punchline roast + working **1-click Download Square PNG (`1080×1080`)** rendered via pure HTML5 `<canvas>`, **Copy Share Caption** button, and **Open Full Dashboard ⊞** button.
+
+Also include the **⊞ Full Dashboard** view (showing all cards/charts on one scrollable page) and a compact **Drop `MyActivity.json` / Gemini CLI files** bar at the top that parses dropped files 100% client-side in JS.
+
+---
+
+## Step 3 — Honest Accounting Rules (When Data Files Are Provided)
+
+- **Gemini CLI (`session-*.jsonl` / `session-*.json`)**:
+  - Deduplicate `message_update` patches by message `id` (keep latest cumulative snapshot, never double-count) and deduplicate `toolCalls` by call `id`.
+  - **Tokens Processed** = `new_input + cached + output + thought + tool_tokens`. Always show cache/new/thinking split.
   - **API-Equivalent Cost** (USD per 1M tokens; thinking tokens billed at output rate; Pro >200K input uses long-context tier):
     - `gemini-4-carbon` / `gemini-4-argon`: $4.00 in / $0.20 cached / $20.00 out
     - `gemini-4-neon`: $3.00 in / $0.15 cached / $15.00 out
@@ -53,32 +73,7 @@ Never inflate or guess metrics:
     - `gemini-2.5-flash`: $0.30 in / $0.03 cached / $2.50 out
     - `gemini-2.5-flash-lite`: $0.10 in / $0.01 cached / $0.40 out
     - `gemini-2.0-flash`: $0.10 in / $0.025 cached / $0.40 out
-  - Label cost clearly as `cost (api-equiv)`.
 - **Google Takeout (`MyActivity.json` / `MyActivity.html`)**:
-  - Filter entries where `header` or `products` includes `Gemini Apps`, or `title` starts with `Prompted:` / `Responded:`.
-  - Group into conversations by conversation ID in `titleUrl` (`/app/c/<id>` or `/app/<id>`), falling back to 45-minute inactivity gaps.
-  - Because Takeout omits raw API token telemetry, do **not** show fake API cost. Show **Prompts**, **Conversations**, **Active Days**, **Avg Depth (prompts/chat)**, **Longest Session**, **Busiest Day**, and clearly label any character-based token estimate as `estimated · takeout`.
-- **Daily Activity Chart**:
-  - Zero-fill every calendar day across the full window (never skip inactive days).
-  - If the window exceeds ~44 bars, bucket consecutive days and label the bucket size (e.g., `3d bars`, `7d bars`).
-- **Privacy Invariant**:
-  - Never display local file paths, repository names, or project hashes on the dashboard or shareable card.
-
----
-
-## Step 3 — Visual Design Standard (Multi-Page Spotify Wrapped Story + Dashboard)
-
-Always render the experience as a **single self-contained HTML file** in **Canvas** (zero external CDN dependencies so it renders reliably offline and exports cleanly) with a top **Story Mode ↔ Full Dashboard** toggle, defaulting to **Story Mode**:
-
-- **Theme**: Deep midnight obsidian (`#060913` → `#0B1024`) with distinct vibrant Gemini aurora gradients per slide (**Google Blue `#4285F4`**, **Electric Cyan `#38BDF8`**, **Gemini Indigo `#7B61FF`**, **Violet `#C084FC`**, **Neon Pink `#F472B6`**).
-- **Multi-Page Story Mode (7 Interactive Slides, Spotify Wrapped style)**:
-  - Segmented top progress bar (clickable), `← Back` / `Next →` buttons, and `←` / `→` / `Space` keyboard navigation.
-  - **Slide 1 — The Opener**: *"You & Gemini had quite the run"* + sessions/active-days teaser + playful hook.
-  - **Slide 2 — The Big Number**: Giant gradient hero stat (Tokens Processed or Prompts) + **funny real-world scale comparison** (e.g., *"reading the entire 7-book Harry Potter series X× over"* or *"X copies of War and Peace"*, or *"X coffee chats where Gemini never asked to circle back"*) + cache/thinking split.
-  - **Slide 3 — Peak Obsession**: *"On [Busiest Day], you refused to close the tab"* + peak burst, longest unbroken session, longest streak, mini daily activity bar chart, and marathon roast.
-  - **Slide 4 — Your Internal Clock**: 24-hour rhythm chart + peak hour badge + funny time-of-day callout (Night Owl / Early Builder / Afternoon Sprinter).
-  - **Slide 5 — Top 3 Podium & Politeness Receipt**: `#1 / #2 / #3` podium (top tools, models, or biggest days) + **Politeness Receipt** counting how many times Gemini said *"Great question!"* / *"I'd be happy to help!"* (and roasting it if 0).
-  - **Slide 6 — Your Gemini Archetype**: Deterministic personality badge with emoji + title + roast (e.g. *🦉 The Midnight Refactorer*, *⚡ The Terminal Whisperer*, *🔮 The Overthinker's Patron*, *📦 The Context Hoarder*, *🏃 The Marathon Builder*, *🧠 The Deep-Dive Interrogator*, *✦ The Neon Polymath*) + 3 stat receipt tiles.
-  - **Slide 7 — The Share Finale**: Punchline summary + **1-click Export Square PNG (`1080×1080`)**, **Wide PNG (`1600×900`)**, **Copy Share Caption**, and **Open Full Dashboard ⊞**.
-- **Full Dashboard View**:
-  - Drag-and-drop file/folder bar (`MyActivity.json`, `MyActivity.html`, Gemini CLI `.jsonl`/`.json`), time-window filter pills (`All Time`, `YYYY-MM`, `Last 30d`, `Last 90d`), Hero Card, 6-tile KPI Grid, interactive Daily Activity & Hourly Rhythm charts with hover tooltips, Top Tools/Models breakdown bars, and pure HTML5 `<canvas>` PNG export.
+  - Filter entries for `Gemini Apps` or `Prompted:` / `Responded:`. Group by `titleUrl` conversation ID or 45-min inactivity gaps.
+  - Never fabricate API cost for Takeout — show Prompts, Conversations, Active Days, Avg Depth, Longest Session, and Busiest Day.
+- **Privacy**: Never display local file paths, repository names, or project hashes on any slide or exported PNG.
