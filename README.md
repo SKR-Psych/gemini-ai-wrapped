@@ -19,8 +19,8 @@ This repo is a ready-to-use **Gemini Skill** ([`SKILL.md`](SKILL.md)) that works
 ### 1. Gemini Web App (`gemini.google.com`)
 1. Download [`SKILL.md`](SKILL.md) (click the file → **Download raw file**).
 2. Open [gemini.google.com](https://gemini.google.com) → **Menu** → **Customize** (or **Settings → Skills**) → **Create a skill / Upload**.
-3. Upload `SKILL.md` (optionally also attach [`index.html`](index.html) as a reference file) and click **Save**.
-4. In any chat, type **`/gemini-wrapped`** (or *"Wrap my year"*) — Gemini will immediately build an interactive Wrapped dashboard in **Canvas** from your Past Chats, or parse your dropped **Google Takeout `MyActivity.json`** for exact counts, daily charts, and 1-click PNG cards!
+3. Upload `SKILL.md` and click **Save**.
+4. Start a new chat, **turn on Canvas** in the toolbar, and type **`/gemini-wrapped`** (or *"Wrap my year"*) — Gemini will immediately render your interactive **7-slide Spotify Wrapped** in Canvas from your Past Chats (or parse your attached **Google Takeout `MyActivity.json`** for exact counts & charts), complete with funny highlights, your Gemini personality archetype, and 1-click PNG export!
 
 ### 2. Gemini CLI (1 command)
 ```bash
