@@ -5,7 +5,9 @@ description: Create a single-file interactive HTML/CSS/JS Spotify Wrapped web ap
 
 # Google Gemini · Wrapped (Interactive HTML Web App)
 
-**CRITICAL:** Build a **runnable single-file HTML/CSS/JS web application** in **Code Canvas** (NOT a text/Markdown document). Start the Canvas artifact directly with `<!DOCTYPE html>` so the interactive **Preview** renders immediately. Do not output a Markdown report or bullet list.
+**DEFAULT TRIGGER BEHAVIOR:** When the user types `/gemini-wrapped` (even with no extra words), **automatically** do both steps in order without asking:
+1. **First**, search/recall the user's real **Past Chats & Saved Info** (or read any attached `MyActivity.json` / Gemini CLI `.jsonl` file).
+2. **Then**, immediately build a **runnable single-file HTML/CSS/JS web application** in **Code Canvas** (NOT a text/Markdown document), starting directly with `<!DOCTYPE html>` so the interactive **Preview** renders immediately, populated **ONLY** with the real facts from Step 1. Do not output a Markdown report or bullet list.
 
 ## Mandatory 2-Step Execution (NEVER Fabricate Placeholder Users or Fake Stats)
 1. **STEP 1 — RETRIEVE REAL DATA FIRST (before writing any HTML):**
