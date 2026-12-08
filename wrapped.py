@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 VERSION = "1.0.0"
-REPO_URL = "github.com/gemini-ai-wrapped"
+REPO_URL = "github.com/SKR-Psych/gemini-ai-wrapped"
 
 # ---------------------------------------------------------------------------
 # Gemini API Pricing (USD per 1M tokens)

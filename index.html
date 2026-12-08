@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Google Gemini · Wrapped Dashboard</title>
+<style>
+  :root {
+    --bg: #060913;
+    --panel: rgba(15, 23, 42, 0.64);
+    --panel-strong: rgba(15, 23, 42, 0.86);
+    --border: rgba(148, 163, 184, 0.16);
+    --border-hi: rgba(56, 189, 248, 0.42);
+    --text: #F1F5F9;
+    --muted: #94A3B8;
+    --dim: #64748B;
+    --blue: #4285F4;
+    --cyan: #38BDF8;
+    --indigo: #7B61FF;
+    --violet: #C084FC;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background:
+      radial-gradient(58% 42% at 12% 4%, rgba(66, 133, 244, 0.22), transparent 65%),
+      radial-gradient(48% 38% at 88% 8%, rgba(168, 85, 247, 0.20), transparent 62%),
+      radial-gradient(52% 40% at 70% 96%, rgba(56, 189, 248, 0.14), transparent 68%),
+      linear-gradient(160deg, #070B18 0%, #0B1024 52%, #060913 100%);
+    background-attachment: fixed;
+  }
+  .wrap {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  /* Header */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 22px;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+  }
+  .brand .dot { color: var(--dim); font-weight: 400; }
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: rgba(15, 23, 42, 0.72);
+    color: #E2E8F0;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.12s;
+  }
+  .btn:hover { border-color: var(--border-hi); background: rgba(30, 41, 59, 0.85); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary {
+    background: linear-gradient(95deg, rgba(66, 133, 244, 0.28), rgba(168, 85, 247, 0.28));
+    border-color: rgba(125, 211, 252, 0.45);
+    color: #F8FAFC;
+  }
+  .btn.active {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: rgba(56, 189, 248, 0.55);
+    color: #7DD3FC;
+  }
+
+  /* Dropzone */
+  .dropzone {
+    border: 1.5px dashed rgba(125, 211, 252, 0.34);
+    border-radius: 20px;
+    padding: 20px 24px;
+    background: rgba(15, 23, 42, 0.48);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    transition: border-color 0.18s, background 0.18s;
+  }
+  .dropzone.dragover {
+    border-color: var(--cyan);
+    background: rgba(56, 189, 248, 0.10);
+  }
+  .dz-info { display: flex; flex-direction: column; gap: 4px; }
+  .dz-title { font-size: 15px; font-weight: 650; color: #F8FAFC; }
+  .dz-sub { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .dz-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  input[type="file"] { display: none; }
+
+  /* Filter bar */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .source-badge {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #7DD3FC;
+    background: rgba(56, 189, 248, 0.10);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+
+  /* Hero Panel */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 28px 30px;
+    backdrop-filter: blur(12px);
+  }
+  .hero-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background:
+      radial-gradient(50% 90% at 92% 10%, rgba(168, 85, 247, 0.14), transparent 70%),
+      var(--panel);
+  }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 650;
+    letter-spacing: 0.16em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .hero-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .hero-num {
+    display: inline-block;
+    font-size: clamp(56px, 8vw, 108px);
+    font-weight: 850;
+    line-height: 0.96;
+    letter-spacing: -0.04em;
+    background: linear-gradient(95deg, #F8FAFC 0%, #93C5FD 38%, #A5B4FC 70%, #E879F9 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-meta {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .split-track {
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.16);
+    overflow: hidden;
+  }
+  .split-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #4285F4 0%, #38BDF8 55%, #C084FC 100%);
+    transition: width 0.35s ease;
+  }
+  .split-caption {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 760px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .kpi {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .kpi-val {
+    font-size: 28px;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    color: #F8FAFC;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kpi-val.accent { color: #7DD3FC; }
+  .kpi-lbl {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  /* Charts */
+  .chart-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .chart-head strong { color: #CBD5E1; letter-spacing: 0.12em; }
+  .chart-wrap { position: relative; width: 100%; }
+  .chart-axis {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--dim);
+  }
+  .chart-axis .peak { color: var(--violet); }
+  .tooltip {
+    position: fixed;
+    pointer-events: none;
+    z-index: 50;
+    background: rgba(7, 11, 24, 0.95);
+    border: 1px solid rgba(125, 211, 252, 0.4);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #F8FAFC;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    transition: opacity 0.1s;
+  }
+
+  /* Two-column lower analytics */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 16px;
+  }
+  @media (max-width: 820px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+  .bar-list { display: flex; flex-direction: column; gap: 11px; margin-top: 6px; }
+  .bar-item { display: flex; flex-direction: column; gap: 5px; }
+  .bar-meta {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: #CBD5E1;
+  }
+  .bar-meta span.val { color: #7DD3FC; }
+  .bar-track {
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.14);
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #4285F4, #38BDF8, #C084FC);
+  }
+
+  /* Punchline */
+  .punchline {
+    border-left: 3px solid var(--cyan);
+    padding: 6px 0 6px 18px;
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1.42;
+    color: #E2E8F0;
+  }
+
+  /* Footer */
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--dim);
+    padding-top: 4px;
+  }
+  .footer a { color: #93C5FD; text-decoration: none; }
+  .footer a:hover { text-decoration: underline; }
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: rgba(15, 23, 42, 0.96);
+    border: 1px solid rgba(56, 189, 248, 0.5);
+    color: #F8FAFC;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.18s, transform 0.18s;
+    pointer-events: none;
+    z-index: 60;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
+          <defs>
+            <linearGradient id="gemLogo" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38BDF8"/>
+              <stop offset="50%" stop-color="#4285F4"/>
+              <stop offset="100%" stop-color="#C084FC"/>
+            </linearGradient>
+          </defs>
+          <path d="M14 1 C14.9 9.2 18.8 13.1 27 14 C18.8 14.9 14.9 18.8 14 27 C13.1 18.8 9.2 14.9 1 14 C9.2 13.1 13.1 9.2 14 1 Z" fill="url(#gemLogo)"/>
+        </svg>
+        <span>google gemini</span><span class="dot">·</span><span>wrapped</span>
+      </div>
+      <div class="pill-row">
+        <button class="btn primary" id="btnDownloadSquare">⬇ Square PNG (1080×1080)</button>
+        <button class="btn primary" id="btnDownloadWide">⬇ Wide PNG (1600×900)</button>
+        <button class="btn" id="btnCopyCaption">Copy Caption</button>
+      </div>
+    </header>
+
+    <section class="dropzone" id="dropzone">
+      <div class="dz-info">
+        <div class="dz-title">Drop your Google Gemini history here — 100% local in your browser</div>
+        <div class="dz-sub">Supports Google Takeout (MyActivity.json / MyActivity.html) &amp; Gemini CLI (~/.gemini/tmp/*/chats/session-*.jsonl or .json). Nothing is uploaded.</div>
+      </div>
+      <div class="dz-actions">
+        <label class="btn primary" for="fileInput">Choose Files</label>
+        <input type="file" id="fileInput" multiple accept=".json,.jsonl,.html,.htm" />
+        <label class="btn" for="folderInput">Choose Folder</label>
+        <input type="file" id="folderInput" webkitdirectory directory multiple />
+        <button class="btn" id="btnDemoCli">Demo: CLI</button>
+        <button class="btn" id="btnDemoTakeout">Demo: Takeout</button>
+      </div>
+    </section>
+
+    <div class="filter-bar">
+      <div class="pill-row" id="windowPills"></div>
+      <div class="source-badge" id="sourceBadge">demo · gemini-cli</div>
+    </div>
+
+    <section class="panel hero-panel">
+      <div class="eyebrow" id="heroEyebrow">TOKENS PROCESSED</div>
+      <div class="hero-row">
+        <div class="hero-num" id="heroNum">0</div>
+        <div class="hero-meta" id="heroMeta"></div>
+      </div>
+      <div class="split-track"><div class="split-fill" id="splitFill" style="width:0%"></div></div>
+      <div class="split-caption" id="splitCaption"></div>
+    </section>
+
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <section class="panel">
+      <div class="chart-head">
+        <strong>DAILY ACTIVITY</strong>
+        <span id="dailyMeta"></span>
+      </div>
+      <div class="chart-wrap" id="dailyChart"></div>
+      <div class="chart-axis">
+        <span id="axisStart">—</span>
+        <span class="peak" id="axisPeak"></span>
+        <span id="axisEnd">—</span>
+      </div>
+    </section>
+
+    <section class="two-col">
+      <div class="panel">
+        <div class="chart-head">
+          <strong>HOURLY RHYTHM (LOCAL TIME)</strong>
+          <span id="hourlyMeta"></span>
+        </div>
+        <div class="chart-wrap" id="hourlyChart"></div>
+        <div class="chart-axis">
+          <span>00:00</span>
+          <span>06:00</span>
+          <span>12:00</span>
+          <span>18:00</span>
+          <span>23:00</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="chart-head">
+          <strong id="breakdownTitle">TOP TOOLS &amp; MODELS</strong>
+          <span id="breakdownMeta"></span>
+        </div>
+        <div class="bar-list" id="breakdownList"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="punchline" id="punchline"></div>
+    </section>
+
+    <footer class="footer">
+      <span>100% client-side · zero network · project names never shown</span>
+      <a href="https://github.com/SKR-Psych/gemini-ai-wrapped" target="_blank" rel="noopener">github.com/SKR-Psych/gemini-ai-wrapped</a>
+    </footer>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+  <div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const REPO_URL = "github.com/SKR-Psych/gemini-ai-wrapped";
+  const MONTHS = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+
+  // Gemini API Pricing (USD per 1M tokens)
+  // [in_lo, cache_lo, out_lo, in_hi, cache_hi, out_hi]
+  const MODEL_PRICING = [
+    ["gemini-3.1-pro", [2.00, 0.20, 12.00, 4.00, 0.40, 18.00]],
+    ["gemini-3-pro", [2.00, 0.20, 12.00, 4.00, 0.40, 18.00]],
+    ["gemini-3.8-flash", [0.75, 0.075, 3.75, 0.75, 0.075, 3.75]],
+    ["gemini-3-flash", [0.75, 0.075, 3.75, 0.75, 0.075, 3.75]],
+    ["gemini-2.5-pro", [1.25, 0.125, 10.00, 2.50, 0.25, 15.00]],
+    ["gemini-2.5-flash-lite", [0.10, 0.01, 0.40, 0.10, 0.01, 0.40]],
+    ["gemini-2.5-flash", [0.30, 0.03, 2.50, 0.30, 0.03, 2.50]],
+    ["gemini-2.0-flash-lite", [0.075, 0.01875, 0.30, 0.075, 0.01875, 0.30]],
+    ["gemini-2.0-flash", [0.10, 0.025, 0.40, 0.10, 0.025, 0.40]],
+    ["gemini-1.5-pro", [1.25, 0.3125, 5.00, 2.50, 0.625, 10.00]],
+    ["gemini-1.5-flash", [0.075, 0.01875, 0.30, 0.15, 0.0375, 0.60]],
+  ];
+  const DEFAULT_PRICING = [1.25, 0.125, 10.00, 2.50, 0.25, 15.00];
+
+  const POLITE_RES = [
+    /\bgreat question\b/gi,
+    /\bi['’]d be happy to help\b/gi,
+    /\bcertainly!\b/gi,
+    /\byou['’]re (?:absolutely )?right\b/gi,
+    /\bhere['’]s a breakdown\b/gi,
+  ];
+
+  // State
+  let rawTurns = [];
+  let rawSpans = [];
+  let sourceKind = "gemini-cli";
+  let sourceLabel = "demo · gemini-cli";
+  let activeWindow = "all";
+  let currentStats = null;
+
+  // Formatters
+  function fmtTokens(n) {
+    const a = Math.abs(n);
+    if (a >= 1e12) return (n / 1e12).toFixed(2) + "T";
+    if (a >= 1e9) return (n / 1e9).toFixed(a < 1e10 ? 2 : 1) + "B";
+    if (a >= 1e6) return (n / 1e6).toFixed(a < 1e8 ? 1 : 0) + "M";
+    if (a >= 1e3) return (n / 1e3).toFixed(a < 1e5 ? 1 : 0) + "K";
+    return String(Math.round(n));
+  }
+  function fmtCost(usd) {
+    if (usd === null || usd === undefined) return "n/a";
+    if (usd >= 1000) return "$" + Math.round(usd).toLocaleString();
+    if (usd >= 100) return "$" + usd.toFixed(1);
+    if (usd >= 1) return "$" + usd.toFixed(2);
+    if (usd >= 0.01) return "$" + usd.toFixed(3);
+    return usd === 0 ? "$0.00" : "$" + usd.toFixed(5);
+  }
+  function fmtDur(sec) {
+    if (!sec || sec <= 0) return "<1m";
+    const mins = Math.floor(sec / 60);
+    const hrs = Math.floor(mins / 60);
+    const rMin = mins % 60;
+    if (hrs >= 24) return `${Math.floor(hrs / 24)}d ${hrs % 24}h`;
+    if (hrs > 0) return `${hrs}h ${rMin}m`;
+    if (mins > 0) return `${mins}m`;
+    return `${sec}s`;
+  }
+  function fmtDateKey(key) {
+    if (!key) return "—";
+    const [y, m, d] = key.split("-").map(Number);
+    return `${MONTHS[m - 1]} ${d}`;
+  }
+  function toDateKey(d) {
+    const y = d.getUTCFullYear();
+    const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+    const day = String(d.getUTCDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+  function countPolite(text) {
+    if (!text) return 0;
+    let total = 0;
+    for (const re of POLITE_RES) {
+      const m = text.match(re);
+      if (m) total += m.length;
+    }
+    return total;
+  }
+  function extractText(content) {
+    if (typeof content === "string") return content;
+    if (Array.isArray(content)) return content.map(x => typeof x === "string" ? x : (x && x.text ? x.text : "")).join("\n");
+    if (content && typeof content.text === "string") return content.text;
+    return "";
+  }
+  function pricingFor(model) {
+    const m = (model || "").toLowerCase().replace(/^models\//, "");
+    for (const [pref, rates] of MODEL_PRICING) {
+      if (m.includes(pref)) return rates;
+    }
+    return DEFAULT_PRICING;
+  }
+  function turnCost(t) {
+    if (t.estimated) return 0;
+    const [inLo, caLo, outLo, inHi, caHi, outHi] = pricingFor(t.model);
+    const hi = (t.newInput + t.cached) > 200000;
+    return ((t.newInput + t.toolTok) * (hi ? inHi : inLo) + t.cached * (hi ? caHi : caLo) + (t.output + t.thought) * (hi ? outHi : outLo)) / 1e6;
+  }
+  function reconcileTokens(tok) {
+    if (!tok || typeof tok !== "object") return [0, 0, 0, 0, 0];
+    const rawIn = Math.max(0, Number(tok.input ?? tok.promptTokenCount ?? 0) || 0);
+    const cached = Math.max(0, Number(tok.cached ?? tok.cachedContentTokenCount ?? 0) || 0);
+    const output = Math.max(0, Number(tok.output ?? tok.candidatesTokenCount ?? 0) || 0);
+    const thought = Math.max(0, Number(tok.thought ?? tok.thoughts ?? tok.thoughtsTokenCount ?? 0) || 0);
+    const toolTok = Math.max(0, Number(tok.tool ?? tok.toolUsePromptTokenCount ?? 0) || 0);
+    const total = Number(tok.total ?? tok.totalTokenCount ?? 0) || 0;
+    let newIn = rawIn;
+    if (total > 0 && cached > 0) {
+      if (rawIn + output + thought + toolTok === total && cached <= rawIn) newIn = rawIn - cached;
+      else if (rawIn + cached + output + thought + toolTok === total) newIn = rawIn;
+      else if (cached <= rawIn && Math.abs((rawIn + output + thought + toolTok) - total) < Math.abs((rawIn + cached + output + thought + toolTok) - total)) {
+        newIn = rawIn - cached;
+      }
+    }
+    return [newIn, cached, output, thought, toolTok];
+  }
+
+  // Parsers
+  function parseTimestamp(raw) {
+    if (!raw) return null;
+    const d = new Date(raw);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function materializeCli(sessionId, defaultModel, order, msgMap, timestamps) {
+    const turns = [];
+    const fallback = timestamps.length ? new Date(Math.min(...timestamps.map(t => t.getTime()))) : new Date();
+    const seenToolIds = new Set();
+    for (const id of order) {
+      const rec = msgMap.get(id);
+      const mtype = String(rec.type || rec.role || "").toLowerCase();
+      const ts = rec._ts || fallback;
+      if (mtype === "user") {
+        turns.push({ sessionId, model: defaultModel, ts, newInput: 0, cached: 0, output: 0, thought: 0, toolTok: 0, tools: [], polite: 0, isUser: true, estimated: false });
+        continue;
+      }
+      if (!["gemini", "model", "assistant"].includes(mtype)) continue;
+      const model = String(rec.model || defaultModel);
+      const [newInput, cached, output, thought, toolTok] = reconcileTokens(rec.tokens || rec.usageMetadata);
+      const tools = [];
+      if (Array.isArray(rec.toolCalls)) {
+        for (const tc of rec.toolCalls) {
+          if (!tc || !tc.name) continue;
+          if (tc.id != null) {
+            if (seenToolIds.has(String(tc.id))) continue;
+            seenToolIds.add(String(tc.id));
+          }
+          tools.push(String(tc.name));
+        }
+      }
+      turns.push({
+        sessionId, model, ts, newInput, cached, output, thought, toolTok,
+        tools, polite: countPolite(extractText(rec.content)), isUser: false, estimated: false,
+      });
+    }
+    const spans = timestamps.length ? [{
+      sessionId,
+      start: new Date(Math.min(...timestamps.map(t => t.getTime()))),
+      end: new Date(Math.max(...timestamps.map(t => t.getTime()))),
+    }] : [];
+    return { turns, spans, kind: "gemini-cli" };
+  }
+
+  function parseJsonl(text, fname) {
+    let sessionId = fname;
+    let defaultModel = "gemini-2.5-pro";
+    const timestamps = [];
+    const order = [];
+    const msgMap = new Map();
+    let autoIdx = 0;
+
+    for (const rawLine of text.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line) continue;
+      let rec;
+      try { rec = JSON.parse(line); } catch { continue; }
+      if (!rec || typeof rec !== "object") continue;
+      const rtype = String(rec.type || "").toLowerCase();
+      if (rtype === "session_metadata") {
+        if (rec.sessionId) sessionId = String(rec.sessionId);
+        if (rec.model) defaultModel = String(rec.model);
+        for (const k of ["startTime", "lastUpdated"]) {
+          const d = parseTimestamp(rec[k]);
+          if (d) timestamps.push(d);
+        }
+        continue;
+      }
+      const ts = parseTimestamp(rec.timestamp);
+      if (ts) timestamps.push(ts);
+      const mid = rec.id ? String(rec.id) : `_auto_${++autoIdx}`;
+      if (rtype === "message_update" && msgMap.has(mid)) {
+        const tgt = msgMap.get(mid);
+        if (rec.tokens) tgt.tokens = rec.tokens;
+        if (rec.toolCalls) tgt.toolCalls = rec.toolCalls;
+        if (rec.model) tgt.model = rec.model;
+        if (rec.content) tgt.content = rec.content;
+        if (ts) tgt._ts = ts;
+        continue;
+      }
+      if (!msgMap.has(mid)) {
+        order.push(mid);
+        msgMap.set(mid, { ...rec, _ts: ts });
+      } else {
+        const tgt = msgMap.get(mid);
+        for (const k of ["tokens", "toolCalls", "model", "content", "type"]) {
+          if (rec[k] !== undefined) tgt[k] = rec[k];
+        }
+        if (ts) tgt._ts = ts;
+      }
+    }
+    return materializeCli(sessionId, defaultModel, order, msgMap, timestamps);
+  }
+
+  function materializeTakeout(events) {
+    if (!events.length) return { turns: [], spans: [], kind: "takeout" };
+    events.sort((a, b) => a.ts - b.ts);
+    const grouped = new Map();
+    const turns = [];
+    let autoIdx = 0, lastTs = null, curAuto = "";
+    for (const ev of events) {
+      let cid = ev.convId;
+      if (!cid) {
+        if (!lastTs || (ev.ts - lastTs) > 45 * 60 * 1000) curAuto = `takeout-s-${++autoIdx}`;
+        cid = curAuto;
+        lastTs = ev.ts;
+      }
+      if (!grouped.has(cid)) grouped.set(cid, []);
+      grouped.get(cid).push(ev.ts);
+      const estIn = ev.role === "user" ? Math.max(8, Math.floor(ev.text.length / 4)) : 0;
+      const estOut = ev.role === "gemini" ? Math.max(16, Math.floor(ev.text.length / 4)) : Math.max(120, estIn * 3);
+      turns.push({
+        sessionId: cid, model: "gemini-apps", ts: ev.ts,
+        newInput: estIn, cached: 0, output: estOut, thought: 0, toolTok: 0,
+        tools: [], polite: ev.role === "gemini" ? countPolite(ev.text) : 0,
+        isUser: ev.role === "user", estimated: true,
+      });
+    }
+    const spans = [];
+    for (const [sid, list] of grouped.entries()) {
+      spans.push({
+        sessionId: sid,
+        start: new Date(Math.min(...list.map(d => d.getTime()))),
+        end: new Date(Math.max(...list.map(d => d.getTime()))),
+      });
+    }
+    return { turns, spans, kind: "takeout" };
+  }
+
+  function parseJson(text, fname) {
+    let data;
+    try { data = JSON.parse(text); } catch { return { turns: [], spans: [], kind: "gemini-cli" }; }
+    if (Array.isArray(data)) {
+      const convRe = /gemini\.google\.com\/app\/(?:c\/)?([A-Za-z0-9_-]+)/;
+      const events = [];
+      for (const item of data) {
+        if (!item || typeof item !== "object") continue;
+        const header = String(item.header || "");
+        const title = String(item.title || "");
+        const prods = Array.isArray(item.products) ? item.products : [];
+        if (!header.toLowerCase().includes("gemini") && !prods.some(p => String(p).toLowerCase().includes("gemini")) && !title.startsWith("Prompted:")) continue;
+        const ts = parseTimestamp(item.time);
+        if (!ts) continue;
+        const m = String(item.titleUrl || "").match(convRe);
+        const convId = m ? `takeout-${m[1]}` : "";
+        const isResp = title.startsWith("Responded:");
+        const clean = isResp ? title.slice(10).trim() : (title.startsWith("Prompted:") ? title.slice(9).trim() : title.trim());
+        events.push({ ts, convId, role: isResp ? "gemini" : "user", text: clean });
+      }
+      return materializeTakeout(events);
+    }
+    if (data && typeof data === "object" && Array.isArray(data.messages)) {
+      const sessionId = String(data.sessionId || fname);
+      const defaultModel = String(data.model || "gemini-2.5-pro");
+      const timestamps = [];
+      for (const k of ["startTime", "lastUpdated"]) {
+        const d = parseTimestamp(data[k]);
+        if (d) timestamps.push(d);
+      }
+      const order = [];
+      const msgMap = new Map();
+      data.messages.forEach((rec, i) => {
+        if (!rec || typeof rec !== "object") return;
+        const mid = String(rec.id || `_m_${i + 1}`);
+        const ts = parseTimestamp(rec.timestamp);
+        if (ts) timestamps.push(ts);
+        if (!msgMap.has(mid)) {
+          order.push(mid);
+          msgMap.set(mid, { ...rec, _ts: ts });
+        } else {
+          Object.assign(msgMap.get(mid), rec, { _ts: ts || msgMap.get(mid)._ts });
+        }
+      });
+      return materializeCli(sessionId, defaultModel, order, msgMap, timestamps);
+    }
+    return { turns: [], spans: [], kind: "gemini-cli" };
+  }
+
+  function parseTakeoutHtml(text) {
+    const doc = new DOMParser().parseFromString(text, "text/html");
+    const cells = doc.querySelectorAll("div.content-cell");
+    const dateRe = /([A-Z][a-z]{2}\s+\d{1,2},\s+\d{4},\s+\d{1,2}:\d{2}:\d{2}\s*(?:AM|PM)?)/;
+    const events = [];
+    cells.forEach(cell => {
+      const txt = (cell.textContent || "").replace(/\s+/g, " ").trim();
+      if (!txt.includes("Prompted")) return;
+      const m = txt.match(dateRe);
+      if (!m) return;
+      const ts = new Date(m[1]);
+      if (isNaN(ts.getTime())) return;
+      const body = txt.split("Prompted")[1].replace(/^[:\s]+/, "").trim();
+      events.push({ ts, convId: "", role: "user", text: body });
+    });
+    return materializeTakeout(events);
+  }
+
+  // Aggregation
+  function computeStats(turns, spans, kind, winKey) {
+    let winStart = null, winEnd = null, winLabel = "all time";
+    if (/^\d{4}-\d{2}$/.test(winKey)) {
+      const [y, mo] = winKey.split("-").map(Number);
+      winStart = new Date(Date.UTC(y, mo - 1, 1));
+      winEnd = new Date(Date.UTC(y, mo, 0, 23, 59, 59, 999));
+      winLabel = `${MONTHS[mo - 1]} ${y}`;
+    } else if (winKey === "30d" || winKey === "90d") {
+      const days = winKey === "30d" ? 30 : 90;
+      const maxTs = turns.length ? Math.max(...turns.map(t => t.ts.getTime())) : Date.now();
+      winEnd = new Date(maxTs);
+      winStart = new Date(maxTs - (days - 1) * 86400000);
+      winLabel = `last ${days}d`;
+    }
+
+    const filtered = turns.filter(t => (!winStart || t.ts >= winStart) && (!winEnd || t.ts <= winEnd));
+    const activeSids = new Set(filtered.map(t => t.sessionId));
+    const sessTimes = new Map();
+    for (const t of filtered) {
+      if (!sessTimes.has(t.sessionId)) sessTimes.set(t.sessionId, []);
+      sessTimes.get(t.sessionId).push(t.ts.getTime());
+    }
+    for (const sp of spans) {
+      if (!activeSids.has(sp.sessionId)) continue;
+      for (const d of [sp.start, sp.end]) {
+        if ((!winStart || d >= winStart) && (!winEnd || d <= winEnd)) {
+          sessTimes.get(sp.sessionId).push(d.getTime());
+        }
+      }
+    }
+
+    let newIn = 0, cached = 0, output = 0, thought = 0, toolTok = 0, prompts = 0, politeHits = 0, nightTurns = 0, cost = 0;
+    const toolCounts = new Map();
+    const modelCounts = new Map();
+    const dayTokens = new Map();
+    const dayPrompts = new Map();
+    const hourly = new Array(24).fill(0);
+
+    for (const t of filtered) {
+      const tot = t.newInput + t.cached + t.output + t.thought + t.toolTok;
+      newIn += t.newInput; cached += t.cached; output += t.output; thought += t.thought; toolTok += t.toolTok;
+      if (t.isUser) prompts++;
+      if (!t.isUser) {
+        modelCounts.set(t.model, (modelCounts.get(t.model) || 0) + 1);
+        for (const tc of t.tools) toolCounts.set(tc, (toolCounts.get(tc) || 0) + 1);
+        politeHits += t.polite;
+      }
+      if (!t.estimated) cost += turnCost(t);
+      const dk = toDateKey(t.ts);
+      dayTokens.set(dk, (dayTokens.get(dk) || 0) + tot);
+      if (t.isUser) dayPrompts.set(dk, (dayPrompts.get(dk) || 0) + 1);
+      const hr = t.ts.getHours();
+      hourly[hr] += (kind === "takeout" ? (t.isUser ? 1 : 0) : Math.max(1, tot));
+      if (hr >= 22 || hr < 5) nightTurns++;
+    }
+
+    const totalTokens = newIn + cached + output + thought + toolTok;
+    const estimatedOnly = filtered.length > 0 && filtered.every(t => t.estimated);
+
+    let longestSec = 0;
+    for (const list of sessTimes.values()) {
+      if (list.length >= 2) {
+        const dur = Math.floor((Math.max(...list) - Math.min(...list)) / 1000);
+        if (dur > longestSec) longestSec = dur;
+      }
+    }
+
+    const allDayKeys = Array.from(new Set([...dayTokens.keys(), ...dayPrompts.keys()])).sort();
+    let dailySeries = [];
+    if (allDayKeys.length) {
+      const startD = new Date((winStart && winEnd ? toDateKey(winStart) : allDayKeys[0]) + "T00:00:00Z");
+      const endD = new Date((winStart && winEnd ? toDateKey(winEnd) : allDayKeys[allDayKeys.length - 1]) + "T00:00:00Z");
+      for (let d = new Date(startD); d <= endD; d.setUTCDate(d.getUTCDate() + 1)) {
+        const k = toDateKey(d);
+        dailySeries.push({ date: k, tokens: dayTokens.get(k) || 0, prompts: dayPrompts.get(k) || 0 });
+      }
+    }
+
+    let busiestDay = null, busiestTok = 0, busiestPr = 0;
+    for (const row of dailySeries) {
+      if (row.tokens > busiestTok || (row.tokens === busiestTok && row.prompts > busiestPr)) {
+        busiestDay = row.date; busiestTok = row.tokens; busiestPr = row.prompts;
+      }
+    }
+
+    const topTools = [...toolCounts.entries()].sort((a, b) => b[1] - a[1]);
+    const topModels = [...modelCounts.entries()].sort((a, b) => b[1] - a[1]);
+    const toolCallsTotal = topTools.reduce((s, x) => s + x[1], 0);
+    const activeDays = dailySeries.filter(r => r.tokens > 0 || r.prompts > 0).length;
+
+    const stats = {
+      sourceKind: kind, windowLabel: winLabel, totalTokens, newIn, cached, output, thought, toolTok,
+      estimatedOnly, costUsd: estimatedOnly ? null : cost,
+      sessions: sessTimes.size, prompts, turns: filtered.filter(t => !t.isUser || t.estimated).length,
+      toolCalls: toolCallsTotal, topTools, topModels,
+      longestSec, busiestDay, busiestTok, busiestPr,
+      activeDays, totalWindowDays: dailySeries.length, dailySeries, hourly,
+      politeHits, nightTurns, punchline: "",
+    };
+    stats.punchline = pickPunchline(stats);
+    return stats;
+  }
+
+  function pickPunchline(s) {
+    if (s.sessions === 0) return "zero sessions found in this window. gemini waited patiently.";
+    const outTot = s.output + s.thought;
+    const thoughtPct = outTot > 0 ? (s.thought / outTot * 100) : 0;
+    const cachePct = s.totalTokens > 0 ? (s.cached / s.totalTokens * 100) : 0;
+    const nightPct = (s.nightTurns / Math.max(1, s.turns + s.prompts)) * 100;
+    if (s.totalTokens >= 1e9) return `${fmtTokens(s.totalTokens)} tokens through the context window. a million-token window and you still found a way to fill it.`;
+    if (s.politeHits >= 10) return `gemini opened with "great question" / "happy to help" ${s.politeHits} times. it meant it maybe ${Math.max(1, Math.floor(s.politeHits / 2))}.`;
+    if (s.thought >= 500000 && thoughtPct >= 60) return `gemini spent ${Math.round(thoughtPct)}% of its output just thinking about your code before typing a word.`;
+    if (s.longestSec >= 4 * 3600) return `your longest session was ${fmtDur(s.longestSec)}. even a 1M context window needs sleep.`;
+    if (s.topTools.length && s.topTools[0][0].toLowerCase().includes("shell") && s.topTools[0][1] >= 15) return `you ran ${s.topTools[0][0]} ${s.topTools[0][1]} times. at this point gemini is the terminal.`;
+    if (s.cached > 0 && cachePct >= 85) return `${Math.round(cachePct)}% of your tokens were gemini re-reading the same codebase. context caching earned its keep.`;
+    if (nightPct >= 40 && s.nightTurns >= 4) return `${Math.round(nightPct)}% of your activity happened after 10pm. gemini never judges a 2am refactor.`;
+    if (s.sourceKind === "takeout") return `${s.prompts} prompts across ${s.sessions} conversations. google takeout kept the receipts.`;
+    if (s.politeHits === 0 && s.turns >= 3) return `gemini said "great question!" exactly 0 times. strictly business, zero small talk.`;
+    return `${s.sessions} sessions, ${s.toolCalls} tool calls, and ${fmtTokens(s.thought)} thinking tokens spent figuring out what you meant.`;
+  }
+
+  function bucketSeries(series, maxBars) {
+    if (!series.length) return { buckets: [], span: 1 };
+    const span = Math.max(1, Math.ceil(series.length / maxBars));
+    const buckets = [];
+    for (let i = 0; i < series.length; i += span) {
+      const chunk = series.slice(i, i + span);
+      buckets.push({
+        start: chunk[0].date,
+        end: chunk[chunk.length - 1].date,
+        tokens: chunk.reduce((s, r) => s + r.tokens, 0),
+        prompts: chunk.reduce((s, r) => s + r.prompts, 0),
+      });
+    }
+    return { buckets, span };
+  }
+
+  // Rendering UI
+  const tipEl = document.getElementById("tooltip");
+  function showTip(e, htmlStr) {
+    tipEl.innerHTML = htmlStr;
+    tipEl.style.left = Math.min(window.innerWidth - 220, e.clientX + 14) + "px";
+    tipEl.style.top = Math.max(12, e.clientY - 46) + "px";
+    tipEl.style.opacity = "1";
+  }
+  function hideTip() { tipEl.style.opacity = "0"; }
+
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  function renderWindowPills() {
+    const months = Array.from(new Set(rawTurns.map(t => toDateKey(t.ts).slice(0, 7)))).sort().reverse().slice(0, 6);
+    const items = [["all", "All Time"], ...months.map(m => [m, m]), ["30d", "Last 30d"], ["90d", "Last 90d"]];
+    const row = document.getElementById("windowPills");
+    row.innerHTML = "";
+    for (const [k, lbl] of items) {
+      const b = document.createElement("button");
+      b.className = "btn" + (activeWindow === k ? " active" : "");
+      b.textContent = lbl;
+      b.onclick = () => { activeWindow = k; renderAll(); };
+      row.appendChild(b);
+    }
+  }
+
+  function renderAll() {
+    renderWindowPills();
+    const s = computeStats(rawTurns, rawSpans, sourceKind, activeWindow);
+    currentStats = s;
+
+    document.getElementById("sourceBadge").textContent = `${sourceLabel} · ${s.windowLabel}`;
+    document.getElementById("heroEyebrow").textContent = s.estimatedOnly ? "ESTIMATED TOKENS (GOOGLE TAKEOUT)" : "TOKENS PROCESSED";
+    document.getElementById("heroNum").textContent = fmtTokens(s.totalTokens);
+    document.getElementById("heroMeta").textContent = `${s.activeDays} active day${s.activeDays === 1 ? "" : "s"} · ${s.sessions} session${s.sessions === 1 ? "" : "s"}`;
+
+    const cachePct = (!s.estimatedOnly && s.totalTokens > 0) ? (s.cached / s.totalTokens * 100) : 100;
+    document.getElementById("splitFill").style.width = (s.estimatedOnly ? 100 : cachePct).toFixed(1) + "%";
+    if (s.estimatedOnly) {
+      document.getElementById("splitCaption").textContent = `${s.prompts} prompts across ${s.sessions} conversations · google takeout omits raw api token counts`;
+    } else {
+      const newTok = Math.max(0, s.totalTokens - s.cached);
+      let cap = `${fmtTokens(s.cached)} cache (${Math.round(cachePct)}%) · ${fmtTokens(newTok)} new`;
+      if (s.thought > 0) cap += ` · ${fmtTokens(s.thought)} thinking`;
+      document.getElementById("splitCaption").textContent = cap;
+    }
+
+    // 6 KPI tiles
+    const tiles = s.estimatedOnly ? [
+      [String(s.prompts), "prompts", true],
+      [String(s.sessions), "conversations", false],
+      [String(s.activeDays), "active days", false],
+      [`${(s.prompts / Math.max(1, s.sessions)).toFixed(1)} / chat`, "avg depth", false],
+      [fmtDur(s.longestSec), "longest session", false],
+      [fmtDateKey(s.busiestDay), "busiest day", true],
+    ] : [
+      [fmtCost(s.costUsd), "cost (api-equiv)", true],
+      [String(s.sessions), "sessions", false],
+      [s.toolCalls > 0 ? String(s.toolCalls) : fmtTokens(s.thought), s.toolCalls > 0 ? "tool calls" : "thinking tokens", false],
+      [s.topTools.length ? `${s.topTools[0][0]} × ${s.topTools[0][1]}` : (s.topModels.length ? s.topModels[0][0] : "—"), s.topTools.length ? "top tool" : "top model", false],
+      [fmtDur(s.longestSec), "longest session", false],
+      [fmtDateKey(s.busiestDay), "busiest day", true],
+    ];
+    const kpiGrid = document.getElementById("kpiGrid");
+    kpiGrid.innerHTML = tiles.map(([v, l, acc]) => `
+      <div class="kpi">
+        <div class="kpi-val${acc ? " accent" : ""}" title="${v}">${v}</div>
+        <div class="kpi-lbl">${l}</div>
+      </div>
+    `).join("");
+
+    // Daily Activity Chart
+    const { buckets, span } = bucketSeries(s.dailySeries, 44);
+    const chartW = 1040, chartH = 160;
+    const peakVal = Math.max(1, ...buckets.map(b => b.tokens));
+    let peakIdx = -1, bestV = -1;
+    buckets.forEach((b, i) => { if (b.tokens > bestV) { bestV = b.tokens; peakIdx = i; } });
+
+    document.getElementById("dailyMeta").textContent = `${span > 1 ? span + "d bars" : "daily"} · ${s.activeDays}/${s.totalWindowDays} active days`;
+    document.getElementById("axisStart").textContent = s.dailySeries.length ? fmtDateKey(s.dailySeries[0].date) : "—";
+    document.getElementById("axisEnd").textContent = s.dailySeries.length ? fmtDateKey(s.dailySeries[s.dailySeries.length - 1].date) : "—";
+    document.getElementById("axisPeak").textContent = s.busiestDay ? `peak · ${fmtDateKey(s.busiestDay)} (${fmtTokens(s.busiestTok)})` : "";
+
+    const dailyEl = document.getElementById("dailyChart");
+    if (!buckets.length) {
+      dailyEl.innerHTML = `<div style="height:120px;display:grid;place-items:center;color:var(--dim);font-family:var(--mono);font-size:13px;">No activity in selected window</div>`;
+    } else {
+      const gap = Math.max(3, Math.min(8, Math.floor(chartW / buckets.length * 0.28)));
+      const bw = Math.max(4, (chartW - gap * (buckets.length - 1)) / buckets.length);
+      const rects = buckets.map((b, i) => {
+        const x = i * (bw + gap);
+        const bh = b.tokens > 0 ? Math.max(10, (b.tokens / peakVal) * (chartH - 12)) : 4;
+        const y = chartH - bh;
+        const fill = b.tokens <= 0 ? "rgba(148,163,184,0.16)" : (i === peakIdx ? "url(#pGrad)" : "url(#bGrad)");
+        const r = Math.min(5, bw / 2);
+        return `<rect data-idx="${i}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="${r.toFixed(1)}" fill="${fill}" style="cursor:pointer"/>`;
+      }).join("");
+      dailyEl.innerHTML = `<svg viewBox="0 0 ${chartW} ${chartH}" width="100%" height="${chartH}">
+        <defs>
+          <linearGradient id="bGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#60A5FA"/><stop offset="100%" stop-color="#6366F1" stop-opacity="0.45"/></linearGradient>
+          <linearGradient id="pGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="55%" stop-color="#A855F7"/><stop offset="100%" stop-color="#4F46E5"/></linearGradient>
+        </defs>${rects}</svg>`;
+      dailyEl.querySelectorAll("rect").forEach(el => {
+        const b = buckets[Number(el.dataset.idx)];
+        const dLbl = b.start === b.end ? fmtDateKey(b.start) : `${fmtDateKey(b.start)} – ${fmtDateKey(b.end)}`;
+        el.addEventListener("mousemove", e => showTip(e, `<strong>${dLbl}</strong><br>${fmtTokens(b.tokens)} tokens · ${b.prompts} prompt${b.prompts === 1 ? "" : "s"}`));
+        el.addEventListener("mouseleave", hideTip);
+      });
+    }
+
+    // Hourly Rhythm Chart
+    const hMax = Math.max(1, ...s.hourly);
+    let peakHr = 0;
+    s.hourly.forEach((v, i) => { if (v > s.hourly[peakHr]) peakHr = i; });
+    const persona = (peakHr >= 22 || peakHr < 5) ? "night owl" : (peakHr < 12 ? "early builder" : "afternoon sprinter");
+    document.getElementById("hourlyMeta").textContent = `peak ${String(peakHr).padStart(2, "0")}:00 · ${persona}`;
+    const hW = 540, hH = 128, hGap = 5;
+    const hBw = (hW - hGap * 23) / 24;
+    const hRects = s.hourly.map((v, i) => {
+      const x = i * (hBw + hGap);
+      const bh = v > 0 ? Math.max(8, (v / hMax) * (hH - 10)) : 4;
+      const fill = v <= 0 ? "rgba(148,163,184,0.14)" : (i === peakHr ? "#C084FC" : "#38BDF8");
+      return `<rect data-hr="${i}" x="${x.toFixed(1)}" y="${(hH - bh).toFixed(1)}" width="${hBw.toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="${fill}" opacity="${v <= 0 ? 1 : (i === peakHr ? 1 : 0.72)}" style="cursor:pointer"/>`;
+    }).join("");
+    const hEl = document.getElementById("hourlyChart");
+    hEl.innerHTML = `<svg viewBox="0 0 ${hW} ${hH}" width="100%" height="${hH}">${hRects}</svg>`;
+    hEl.querySelectorAll("rect").forEach(el => {
+      const hr = Number(el.dataset.hr);
+      el.addEventListener("mousemove", e => showTip(e, `<strong>${String(hr).padStart(2, "0")}:00 – ${String(hr).padStart(2, "0")}:59</strong><br>${s.estimatedOnly ? s.hourly[hr] + " prompts" : fmtTokens(s.hourly[hr]) + " tokens"}`));
+      el.addEventListener("mouseleave", hideTip);
+    });
+
+    // Breakdown list (Tools if CLI, Models otherwise, or Top Days for Takeout)
+    const listEl = document.getElementById("breakdownList");
+    let rows = [];
+    if (s.topTools.length) {
+      document.getElementById("breakdownTitle").textContent = "TOP TOOLS";
+      document.getElementById("breakdownMeta").textContent = `${s.toolCalls} total calls`;
+      rows = s.topTools.slice(0, 5).map(([k, v]) => [k, v, `${v} calls`]);
+    } else if (s.topModels.length && !s.estimatedOnly) {
+      document.getElementById("breakdownTitle").textContent = "MODELS USED";
+      document.getElementById("breakdownMeta").textContent = `${s.turns} turns`;
+      rows = s.topModels.slice(0, 5).map(([k, v]) => [k, v, `${v} turns`]);
+    } else {
+      document.getElementById("breakdownTitle").textContent = "TOP ACTIVE DAYS";
+      document.getElementById("breakdownMeta").textContent = `${s.prompts} prompts`;
+      rows = [...s.dailySeries].filter(d => d.prompts > 0).sort((a, b) => b.prompts - a.prompts).slice(0, 5)
+        .map(d => [fmtDateKey(d.date), d.prompts, `${d.prompts} prompt${d.prompts === 1 ? "" : "s"}`]);
+    }
+    const maxR = Math.max(1, ...rows.map(r => r[1]));
+    listEl.innerHTML = rows.length ? rows.map(([name, val, lbl]) => `
+      <div class="bar-item">
+        <div class="bar-meta"><span>${name}</span><span class="val">${lbl}</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${(val / maxR * 100).toFixed(1)}%"></div></div>
+      </div>
+    `).join("") : `<div style="color:var(--dim);font-family:var(--mono);font-size:12.5px;">No breakdown data in this window.</div>`;
+
+    document.getElementById("punchline").textContent = s.punchline;
+  }
+
+  // Pure HTML5 Canvas PNG Share Card Exporter (1080x1080 or 1600x900)
+  function exportCardPng(fmt) {
+    const s = currentStats;
+    if (!s) return;
+    const isWide = fmt === "wide";
+    const W = isWide ? 1600 : 1080;
+    const H = isWide ? 900 : 1080;
+    const padX = isWide ? 72 : 68;
+    const padY = isWide ? 54 : 62;
+
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    const ctx = c.getContext("2d");
+
+    // Background + Gemini aurora radial glows
+    const bgG = ctx.createLinearGradient(0, 0, W, H);
+    bgG.addColorStop(0, "#070B18"); bgG.addColorStop(0.55, "#0B1024"); bgG.addColorStop(1, "#070914");
+    ctx.fillStyle = bgG; ctx.fillRect(0, 0, W, H);
+
+    function glow(cx, cy, r, rgba) {
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      g.addColorStop(0, rgba); g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
+    glow(W * 0.14, H * 0.08, W * 0.55, "rgba(66,133,244,0.24)");
+    glow(W * 0.88, H * 0.14, W * 0.48, "rgba(168,85,247,0.22)");
+    glow(W * 0.75, H * 0.92, W * 0.50, "rgba(56,189,248,0.16)");
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+    }
+
+    // Header: Sparkle + brand + window pill
+    ctx.save();
+    ctx.translate(padX + 14, padY + 14);
+    const spG = ctx.createLinearGradient(-13, -13, 13, 13);
+    spG.addColorStop(0, "#38BDF8"); spG.addColorStop(0.5, "#4285F4"); spG.addColorStop(1, "#C084FC");
+    ctx.fillStyle = spG;
+    ctx.beginPath();
+    ctx.moveTo(0, -13); ctx.quadraticCurveTo(2, -2, 13, 0); ctx.quadraticCurveTo(2, 2, 0, 13);
+    ctx.quadraticCurveTo(-2, 2, -13, 0); ctx.quadraticCurveTo(-2, -2, 0, -13); ctx.fill();
+    ctx.restore();
+
+    ctx.fillStyle = "#E2E8F0"; ctx.font = "700 22px -apple-system, Segoe UI, sans-serif";
+    ctx.fillText("google gemini  ·  wrapped", padX + 42, padY + 22);
+
+    ctx.font = "600 16px ui-monospace, Consolas, monospace";
+    const badgeW = ctx.measureText(s.windowLabel).width + 34;
+    roundRect(W - padX - badgeW, padY - 2, badgeW, 34, 17);
+    ctx.fillStyle = "rgba(56,189,248,0.11)"; ctx.fill();
+    ctx.strokeStyle = "rgba(56,189,248,0.32)"; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fillStyle = "#7DD3FC";
+    ctx.fillText(s.windowLabel, W - padX - badgeW + 17, padY + 20);
+
+    // Hero number
+    const heroY = padY + (isWide ? 96 : 112);
+    ctx.fillStyle = "#94A3B8"; ctx.font = "600 14px ui-monospace, Consolas, monospace";
+    ctx.fillText(s.estimatedOnly ? "ESTIMATED TOKENS (TAKEOUT)" : "TOKENS PROCESSED", padX, heroY - 22);
+
+    const heroStr = fmtTokens(s.totalTokens);
+    ctx.font = `800 ${isWide ? 114 : 132}px -apple-system, Segoe UI, sans-serif`;
+    const heroW = ctx.measureText(heroStr).width;
+    const hG = ctx.createLinearGradient(padX, 0, padX + heroW, 0);
+    hG.addColorStop(0, "#F8FAFC"); hG.addColorStop(0.38, "#93C5FD"); hG.addColorStop(0.70, "#A5B4FC"); hG.addColorStop(1, "#E879F9");
+    ctx.fillStyle = hG;
+    ctx.fillText(heroStr, padX, heroY + (isWide ? 82 : 98));
+
+    // Cache bar
+    const barY = heroY + (isWide ? 106 : 124);
+    const fullW = W - padX * 2;
+    const cachePct = (!s.estimatedOnly && s.totalTokens > 0) ? (s.cached / s.totalTokens) : 1;
+    roundRect(padX, barY, fullW, 10, 5);
+    ctx.fillStyle = "rgba(148,163,184,0.16)"; ctx.fill();
+    const fillG = ctx.createLinearGradient(padX, 0, padX + fullW, 0);
+    fillG.addColorStop(0, "#4285F4"); fillG.addColorStop(0.55, "#38BDF8"); fillG.addColorStop(1, "#C084FC");
+    roundRect(padX, barY, Math.max(10, fullW * cachePct), 10, 5);
+    ctx.fillStyle = fillG; ctx.fill();
+
+    ctx.fillStyle = "#94A3B8"; ctx.font = "500 15px ui-monospace, Consolas, monospace";
+    const splitCap = s.estimatedOnly
+      ? `${s.prompts} prompts across ${s.sessions} conversations · google takeout`
+      : `${fmtTokens(s.cached)} cache (${Math.round(cachePct * 100)}%) · ${fmtTokens(Math.max(0, s.totalTokens - s.cached))} new${s.thought > 0 ? " · " + fmtTokens(s.thought) + " thinking" : ""}`;
+    ctx.fillText(splitCap, padX, barY + 32);
+
+    // 6 Stat Tiles
+    const tiles = s.estimatedOnly ? [
+      [String(s.prompts), "prompts", true], [String(s.sessions), "conversations", false], [String(s.activeDays), "active days", false],
+      [`${(s.prompts / Math.max(1, s.sessions)).toFixed(1)}/chat`, "avg depth", false], [fmtDur(s.longestSec), "longest session", false], [fmtDateKey(s.busiestDay), "busiest day", true],
+    ] : [
+      [fmtCost(s.costUsd), "cost (api-equiv)", true], [String(s.sessions), "sessions", false], [String(s.toolCalls || fmtTokens(s.thought)), s.toolCalls ? "tool calls" : "thinking tokens", false],
+      [s.topTools.length ? `${s.topTools[0][0].slice(0, 14)} ×${s.topTools[0][1]}` : "—", "top tool", false], [fmtDur(s.longestSec), "longest session", false], [fmtDateKey(s.busiestDay), "busiest day", true],
+    ];
+    const cols = isWide ? 6 : 3;
+    const gap = 16;
+    const tileW = (fullW - gap * (cols - 1)) / cols;
+    const tileH = isWide ? 96 : 104;
+    const gridY = barY + 56;
+    tiles.forEach(([val, lbl, acc], idx) => {
+      const col = idx % cols, row = Math.floor(idx / cols);
+      const tx = padX + col * (tileW + gap);
+      const ty = gridY + row * (tileH + gap);
+      roundRect(tx, ty, tileW, tileH, 18);
+      ctx.fillStyle = "rgba(15,23,42,0.65)"; ctx.fill();
+      ctx.strokeStyle = "rgba(148,163,184,0.16)"; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = acc ? "#7DD3FC" : "#F8FAFC";
+      ctx.font = `750 ${isWide ? 24 : 28}px -apple-system, Segoe UI, sans-serif`;
+      ctx.fillText(val, tx + 20, ty + 48, tileW - 40);
+      ctx.fillStyle = "#94A3B8"; ctx.font = "500 13px ui-monospace, Consolas, monospace";
+      ctx.fillText(lbl, tx + 20, ty + 78);
+    });
+
+    // Daily Activity Chart Box
+    const chartBoxY = gridY + (isWide ? tileH + 24 : tileH * 2 + gap + 26);
+    const chartBoxH = isWide ? 226 : 248;
+    roundRect(padX, chartBoxY, fullW, chartBoxH, 20);
+    ctx.fillStyle = "rgba(15,23,42,0.52)"; ctx.fill();
+    ctx.strokeStyle = "rgba(148,163,184,0.14)"; ctx.stroke();
+
+    const { buckets, span } = bucketSeries(s.dailySeries, isWide ? 56 : 38);
+    ctx.fillStyle = "#CBD5E1"; ctx.font = "700 13px ui-monospace, Consolas, monospace";
+    ctx.fillText("DAILY ACTIVITY", padX + 24, chartBoxY + 32);
+    const rightMeta = `${span > 1 ? span + "d bars" : "daily"} · ${s.activeDays}/${s.totalWindowDays} active days`;
+    ctx.fillStyle = "#94A3B8";
+    ctx.fillText(rightMeta, padX + fullW - 24 - ctx.measureText(rightMeta).width, chartBoxY + 32);
+
+    const innerW = fullW - 48, innerH = chartBoxH - 96;
+    const baseY = chartBoxY + chartBoxH - 42;
+    const peakV = Math.max(1, ...buckets.map(b => b.tokens));
+    let peakI = -1, best = -1;
+    buckets.forEach((b, i) => { if (b.tokens > best) { best = b.tokens; peakI = i; } });
+    if (buckets.length) {
+      const bgap = Math.max(3, Math.min(8, Math.floor(innerW / buckets.length * 0.28)));
+      const bw = Math.max(4, (innerW - bgap * (buckets.length - 1)) / buckets.length);
+      buckets.forEach((b, i) => {
+        const bx = padX + 24 + i * (bw + bgap);
+        const bh = b.tokens > 0 ? Math.max(10, (b.tokens / peakV) * innerH) : 4;
+        roundRect(bx, baseY - bh, bw, bh, Math.min(5, bw / 2));
+        if (b.tokens <= 0) ctx.fillStyle = "rgba(148,163,184,0.16)";
+        else if (i === peakI) {
+          const pg = ctx.createLinearGradient(0, baseY - bh, 0, baseY);
+          pg.addColorStop(0, "#38BDF8"); pg.addColorStop(0.55, "#A855F7"); pg.addColorStop(1, "#4F46E5");
+          ctx.fillStyle = pg;
+        } else {
+          const ng = ctx.createLinearGradient(0, baseY - bh, 0, baseY);
+          ng.addColorStop(0, "#60A5FA"); ng.addColorStop(1, "rgba(99,102,241,0.45)");
+          ctx.fillStyle = ng;
+        }
+        ctx.fill();
+      });
+    }
+    ctx.font = "500 13px ui-monospace, Consolas, monospace";
+    ctx.fillStyle = "#64748B";
+    if (s.dailySeries.length) {
+      ctx.fillText(fmtDateKey(s.dailySeries[0].date), padX + 24, chartBoxY + chartBoxH - 16);
+      const endL = fmtDateKey(s.dailySeries[s.dailySeries.length - 1].date);
+      ctx.fillText(endL, padX + fullW - 24 - ctx.measureText(endL).width, chartBoxY + chartBoxH - 16);
+    }
+    if (s.busiestDay) {
+      const pk = `peak · ${fmtDateKey(s.busiestDay)} (${fmtTokens(s.busiestTok)})`;
+      ctx.fillStyle = "#C084FC";
+      ctx.fillText(pk, padX + (fullW - ctx.measureText(pk).width) / 2, chartBoxY + chartBoxH - 16);
+    }
+
+    // Punchline
+    const punchY = H - padY - 56;
+    ctx.fillStyle = "#38BDF8"; ctx.fillRect(padX, punchY - 22, 3, 30);
+    ctx.fillStyle = "#E2E8F0"; ctx.font = "500 20px -apple-system, Segoe UI, sans-serif";
+    ctx.fillText(s.punchline, padX + 18, punchY, fullW - 20);
+
+    // Footer
+    ctx.fillStyle = "#64748B"; ctx.font = "500 13px ui-monospace, Consolas, monospace";
+    ctx.fillText("100% local · zero network · honest numbers", padX, H - padY + 8);
+    ctx.fillText(REPO_URL, W - padX - ctx.measureText(REPO_URL).width, H - padY + 8);
+
+    const a = document.createElement("a");
+    a.download = `gemini-wrapped-${fmt}.png`;
+    a.href = c.toDataURL("image/png");
+    a.click();
+    toast(`Downloaded gemini-wrapped-${fmt}.png`);
+  }
+
+  // File handling
+  async function handleFiles(fileList) {
+    const files = Array.from(fileList).filter(f => /\.(jsonl|json|html|htm)$/i.test(f.name) && !["settings.json","projects.json","oauth_creds.json","manifest.json"].includes(f.name.toLowerCase()));
+    if (!files.length) { toast("No .json, .jsonl, or MyActivity.html files found"); return; }
+
+    let turns = [], spans = [], sawCli = false, sawTakeout = false;
+    for (const f of files) {
+      const txt = await f.text();
+      const lname = f.name.toLowerCase();
+      let res;
+      if (lname.endsWith(".jsonl")) res = parseJsonl(txt, f.name);
+      else if (lname.endsWith(".json")) res = parseJson(txt, f.name);
+      else res = parseTakeoutHtml(txt);
+      if (res.turns.length || res.spans.length) {
+        if (res.kind === "takeout") sawTakeout = true; else sawCli = true;
+        turns.push(...res.turns);
+        spans.push(...res.spans);
+      }
+    }
+    if (!turns.length) { toast("Could not find Gemini sessions in those files"); return; }
+    rawTurns = turns;
+    rawSpans = spans;
+    sourceKind = sawCli && sawTakeout ? "mixed" : (sawTakeout ? "takeout" : "gemini-cli");
+    sourceLabel = `${files.length} file${files.length === 1 ? "" : "s"} · ${sourceKind}`;
+    activeWindow = "all";
+    renderAll();
+    toast(`Loaded ${turns.length} events from ${files.length} file${files.length === 1 ? "" : "s"}`);
+  }
+
+  // Built-in Demo Datasets
+  function loadDemoCli() {
+    const spec = [
+      ["demo-01", "gemini-2.5-pro", "2026-07-02T09:15:00Z", "2026-07-02T11:40:00Z", [
+        ["2026-07-02T09:20:00Z", "Great question! Let's map out the shader pipeline.", ["read_file","read_file","grep_search"], 180000, 3400000, 42000, 95000, 18000],
+        ["2026-07-02T11:40:00Z", "Certainly! Refactored vertex buffer layout.", ["edit_file","run_shell_command","run_shell_command"], 210000, 4100000, 58000, 120000, 22000],
+      ]],
+      ["demo-02", "gemini-2.5-flash", "2026-07-03T15:10:00Z", "2026-07-03T16:35:00Z", [
+        ["2026-07-03T15:45:00Z", "I'd be happy to help! Trimming the bundle.", ["run_shell_command","read_file","edit_file"], 140000, 2800000, 36000, 64000, 12000],
+        ["2026-07-03T16:35:00Z", "You're right — dropped 180KB.", ["run_shell_command"], 95000, 1900000, 24000, 45000, 8000],
+      ]],
+      ["demo-03", "gemini-2.5-pro", "2026-07-06T21:05:00Z", "2026-07-07T01:55:00Z", [
+        ["2026-07-06T22:10:00Z", "Great question! Postgres pool exhausting under burst.", ["read_file","grep_search","run_shell_command","run_shell_command"], 420000, 9600000, 110000, 280000, 40000],
+        ["2026-07-06T23:55:00Z", "I'd be happy to help! Switching to bounded async pools.", ["edit_file","edit_file","run_shell_command","run_shell_command"], 390000, 10400000, 135000, 310000, 45000],
+        ["2026-07-07T01:55:00Z", "All 142 load tests pass at p99 < 18ms.", ["run_shell_command","read_file"], 220000, 6200000, 68000, 140000, 20000],
+      ]],
+      ["demo-04", "gemini-2.5-flash", "2026-07-09T10:00:00Z", "2026-07-09T11:15:00Z", [
+        ["2026-07-09T10:30:00Z", "Certainly! Here's a breakdown of the OpenAPI diff.", ["read_file","edit_file","run_shell_command"], 160000, 3100000, 48000, 72000, 14000],
+      ]],
+      ["demo-05", "gemini-3-pro", "2026-07-13T13:20:00Z", "2026-07-13T15:50:00Z", [
+        ["2026-07-13T14:15:00Z", "Great question! Benchmarking SIMD vs scalar.", ["read_file","edit_file","run_shell_command","run_shell_command"], 310000, 7400000, 92000, 240000, 31000],
+        ["2026-07-13T15:50:00Z", "I'd be happy to help! AVX2 path is 3.8x faster.", ["run_shell_command","edit_file"], 240000, 5800000, 74000, 185000, 24000],
+      ]],
+      ["demo-06", "gemini-2.5-flash", "2026-07-17T19:00:00Z", "2026-07-17T20:10:00Z", [
+        ["2026-07-17T19:40:00Z", "Certainly! Adding fuzzy search.", ["read_file","edit_file","edit_file","run_shell_command"], 125000, 2400000, 41000, 55000, 11000],
+      ]],
+      ["demo-07", "gemini-2.5-pro", "2026-07-21T08:45:00Z", "2026-07-21T11:30:00Z", [
+        ["2026-07-21T09:50:00Z", "You're right — webhook retries need idempotency.", ["grep_search","read_file","edit_file","run_shell_command"], 280000, 6900000, 88000, 210000, 28000],
+        ["2026-07-21T11:30:00Z", "Great question! Added Redis dedup.", ["edit_file","run_shell_command","run_shell_command"], 195000, 4700000, 62000, 145000, 19000],
+      ]],
+      ["demo-08", "gemini-3-flash", "2026-07-26T16:10:00Z", "2026-07-26T17:40:00Z", [
+        ["2026-07-26T16:55:00Z", "I'd be happy to help! Release changelog done.", ["read_file","edit_file","run_shell_command","run_shell_command"], 150000, 3600000, 52000, 88000, 16000],
+      ]],
+    ];
+    rawTurns = []; rawSpans = [];
+    for (const [sid, model, st, en, turns] of spec) {
+      rawSpans.push({ sessionId: sid, start: new Date(st), end: new Date(en) });
+      rawTurns.push({ sessionId: sid, model, ts: new Date(st), newInput: 0, cached: 0, output: 0, thought: 0, toolTok: 0, tools: [], polite: 0, isUser: true, estimated: false });
+      for (const [ts, txt, tools, ni, ca, ou, th, tt] of turns) {
+        rawTurns.push({ sessionId: sid, model, ts: new Date(ts), newInput: ni, cached: ca, output: ou, thought: th, toolTok: tt, tools, polite: countPolite(txt), isUser: false, estimated: false });
+      }
+    }
+    sourceKind = "gemini-cli";
+    sourceLabel = "demo · gemini-cli";
+    activeWindow = "all";
+    renderAll();
+  }
+
+  function loadDemoTakeout() {
+    const sample = [
+      { header: "Gemini Apps", title: "Prompted: Explain how B-trees balance on deletion with a concrete example.", titleUrl: "https://gemini.google.com/app/c/conv001", time: "2026-07-04T10:12:00Z", products: ["Gemini Apps"] },
+      { header: "Gemini Apps", title: "Prompted: Now write a clean Python implementation with unit tests.", titleUrl: "https://gemini.google.com/app/c/conv001", time: "2026-07-04T10:28:00Z", products: ["Gemini Apps"] },
+      { header: "Gemini Apps", title: "Prompted: Compare PostgreSQL JSONB indexing strategies for nested arrays.", titleUrl: "https://gemini.google.com/app/c/conv002", time: "2026-07-08T22:05:00Z", products: ["Gemini Apps"] },
+      { header: "Gemini Apps", title: "Prompted: Draft a concise RFC for migrating our job queue to Redis Streams.", titleUrl: "https://gemini.google.com/app/c/conv003", time: "2026-07-12T14:40:00Z", products: ["Gemini Apps"] },
+      { header: "Gemini Apps", title: "Prompted: Stress-test the failure modes if a consumer crashes mid-ack.", titleUrl: "https://gemini.google.com/app/c/conv003", time: "2026-07-12T15:18:00Z", products: ["Gemini Apps"] },
+    ];
+    const res = parseJson(JSON.stringify(sample), "MyActivity.json");
+    rawTurns = res.turns; rawSpans = res.spans;
+    sourceKind = "takeout";
+    sourceLabel = "demo · google takeout";
+    activeWindow = "all";
+    renderAll();
+  }
+
+  // Wire events
+  const dz = document.getElementById("dropzone");
+  ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("dragover"); }));
+  ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("dragover"); }));
+  dz.addEventListener("drop", e => handleFiles(e.dataTransfer.files));
+  document.getElementById("fileInput").addEventListener("change", e => handleFiles(e.target.files));
+  document.getElementById("folderInput").addEventListener("change", e => handleFiles(e.target.files));
+  document.getElementById("btnDemoCli").addEventListener("click", loadDemoCli);
+  document.getElementById("btnDemoTakeout").addEventListener("click", loadDemoTakeout);
+  document.getElementById("btnDownloadSquare").addEventListener("click", () => exportCardPng("square"));
+  document.getElementById("btnDownloadWide").addEventListener("click", () => exportCardPng("wide"));
+  document.getElementById("btnCopyCaption").addEventListener("click", () => {
+    const s = currentStats;
+    if (!s) return;
+    const costPart = s.costUsd !== null ? ` (${fmtCost(s.costUsd)} api-equiv)` : "";
+    const cap = `my google gemini wrapped (${s.windowLabel}): ${fmtTokens(s.totalTokens)} tokens${costPart}, ${s.sessions} sessions, longest run ${fmtDur(s.longestSec)}. ${s.punchline} — ${REPO_URL}`;
+    navigator.clipboard?.writeText(cap).then(() => toast("Copied share caption!")).catch(() => toast(cap));
+  });
+
+  loadDemoCli();
+})();
+</script>
+</body>
+</html>

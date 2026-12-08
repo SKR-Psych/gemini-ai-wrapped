@@ -12,7 +12,29 @@ One command reads the **Gemini CLI** session logs already sitting on your disk (
 
 ---
 
-## Quick Start
+## Run in Gemini Web (Canvas) or Browser
+
+This repo includes a **100% self-contained interactive dashboard** ([`index.html`](index.html)) with drag-and-drop parsing for both **Google Takeout (`MyActivity.json` / `MyActivity.html`)** and **Gemini CLI (`session-*.jsonl` / `.json`)**, interactive charts, hourly rhythm, tool/model breakdowns, and 1-click `1080×1080` / `1600×900` PNG export.
+
+### Option 1 — Hand the link to Gemini Web (`gemini.google.com`)
+1. Open [gemini.google.com](https://gemini.google.com) and turn on **Canvas** (optional: also attach your Google Takeout `MyActivity.json`).
+2. Paste this prompt:
+
+```text
+Fetch https://raw.githubusercontent.com/SKR-Psych/gemini-ai-wrapped/main/index.html
+and render the full interactive Google Gemini Wrapped dashboard in Canvas without
+removing any features. If I attached MyActivity.json, load my data into it;
+otherwise start with the interactive drag-and-drop upload dashboard so I can drop
+my Google Takeout or Gemini CLI files directly into the UI.
+```
+
+### Option 2 — Open the Live Dashboard (GitHub Pages or Local)
+- **GitHub Pages**: Enable Pages (`Settings → Pages → Branch: main / root`) to host the live dashboard at `https://skr-psych.github.io/gemini-ai-wrapped/`.
+- **Local browser**: Double-click `index.html` — zero server, zero build step, nothing leaves your browser.
+
+---
+
+## CLI Quick Start
 
 ```bash
 python3 wrapped.py        # interactive wizard: pick source, window, format
