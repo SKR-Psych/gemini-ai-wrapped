@@ -12,25 +12,25 @@ One command reads the **Gemini CLI** session logs already sitting on your disk (
 
 ---
 
-## Run in Gemini Web (Canvas) or Browser
+## Install as a Gemini Skill (Easiest!)
 
-This repo includes a **100% self-contained interactive dashboard** ([`index.html`](index.html)) with drag-and-drop parsing for both **Google Takeout (`MyActivity.json` / `MyActivity.html`)** and **Gemini CLI (`session-*.jsonl` / `.json`)**, interactive charts, hourly rhythm, tool/model breakdowns, and 1-click `1080×1080` / `1600×900` PNG export.
+This repo is a ready-to-use **Gemini Skill** ([`SKILL.md`](SKILL.md)) that works in **both** the **Gemini Web App** (`gemini.google.com`) and **Gemini CLI**.
 
-### Option 1 — Hand the link to Gemini Web (`gemini.google.com`)
-1. Open [gemini.google.com](https://gemini.google.com) and turn on **Canvas** (optional: also attach your Google Takeout `MyActivity.json`).
-2. Paste this prompt:
+### 1. Gemini Web App (`gemini.google.com`)
+1. Download [`SKILL.md`](SKILL.md) (click the file → **Download raw file**).
+2. Open [gemini.google.com](https://gemini.google.com) → **Menu** → **Customize** (or **Settings → Skills**) → **Create a skill / Upload**.
+3. Upload `SKILL.md` (optionally also attach [`index.html`](index.html) as a reference file) and click **Save**.
+4. In any chat, type **`/gemini-wrapped`** (or *"Wrap my year"*) — Gemini will immediately build an interactive Wrapped dashboard in **Canvas** from your Past Chats, or parse your dropped **Google Takeout `MyActivity.json`** for exact counts, daily charts, and 1-click PNG cards!
 
-```text
-Fetch https://raw.githubusercontent.com/SKR-Psych/gemini-ai-wrapped/main/index.html
-and render the full interactive Google Gemini Wrapped dashboard in Canvas without
-removing any features. If I attached MyActivity.json, load my data into it;
-otherwise start with the interactive drag-and-drop upload dashboard so I can drop
-my Google Takeout or Gemini CLI files directly into the UI.
+### 2. Gemini CLI (1 command)
+```bash
+gemini skills install https://github.com/SKR-Psych/gemini-ai-wrapped.git
 ```
+Then inside Gemini CLI, just ask *"run my gemini wrapped"* or invoke `/gemini-wrapped`.
 
-### Option 2 — Open the Live Dashboard (GitHub Pages or Local)
-- **GitHub Pages**: Enable Pages (`Settings → Pages → Branch: main / root`) to host the live dashboard at `https://skr-psych.github.io/gemini-ai-wrapped/`.
-- **Local browser**: Double-click `index.html` — zero server, zero build step, nothing leaves your browser.
+### 3. Direct Browser Dashboard (Zero Setup)
+- **GitHub Pages**: Enable Pages (`Settings → Pages → Branch: main / root`) to host [`index.html`](index.html) at `https://skr-psych.github.io/gemini-ai-wrapped/`.
+- **Local browser**: Double-click [`index.html`](index.html) and drag-and-drop your `MyActivity.json` or `~/.gemini/tmp/` folder — zero server, zero Python, nothing leaves your browser.
 
 ---
 
