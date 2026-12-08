@@ -1,62 +1,26 @@
 ---
 name: gemini-wrapped
-description: Build a multi-page interactive Spotify Wrapped web app (7 slides + full dashboard) in Gemini Canvas with funny highlights, personality archetype, charts, and PNG export from your Google Gemini Past Chats, Google Takeout MyActivity.json, or Gemini CLI logs.
+description: Create a single-file interactive HTML/CSS/JS Spotify Wrapped web app (7 animated slides + full dashboard) in Gemini Canvas from the user's Past Chats, Google Takeout MyActivity.json, or Gemini CLI logs.
 ---
 
-# Google Gemini · Wrapped
+# Google Gemini · Wrapped (Interactive HTML Web App)
 
-Whenever the user invokes this skill (e.g., `/gemini-wrapped`, "wrap my year", "make my Gemini Wrapped"), **build a live, interactive single-file HTML/CSS/JS web application in Canvas** (a runnable **Web App**, NOT a plain text/Markdown document).
+**CRITICAL:** Build a **runnable single-file HTML/CSS/JS web application** in **Code Canvas** (NOT a text/Markdown document). Start the Canvas artifact directly with `<!DOCTYPE html>` so the interactive **Preview** renders immediately. Do not output a Markdown report or bullet list.
 
----
+## Data Rules
+- **No file attached (default — Past Chats Edition):** Populate the app with the user's real **Past Chats / Saved Info** (their actual projects, hobbies, milestones, technical domains, and prompting style). Label it `PAST CHATS EDITION`. **Never invent fake prompt or line counts.** Include a working drag-and-drop file input in the app so they can drop `MyActivity.json` or Gemini CLI `.jsonl` files anytime.
+- **File attached (`MyActivity.json`, `MyActivity.html`, or Gemini CLI `.jsonl`/`.json`):** Parse exact stats (dedup `message_update` by message `id`, `toolCalls` by call `id`; API-equiv cost per 1M tokens: Gemini 4 Carbon/Argon $4/$0.20/$20, 4 Neon $3/$0.15/$15, 4 Hydrogen $1.50/$0.075/$7.50, 3.1 Pro $2/$0.20/$12, 3.8 Flash $0.75/$0.075/$3.75, 2.5 Pro $1.25/$0.125/$10, 2.5 Flash $0.30/$0.03/$2.50; never fabricate API cost for Takeout).
+- **Privacy:** Never show local file paths or private repo hashes.
 
-## Step 1 — Data Source & Honesty Rules
-
-1. **No file attached (Gemini Web Past Chats Edition — default)**:
-   - Draw strictly from the user's real **Past Chats / Saved Info** (their actual projects, technical domains, hobbies, milestones, and prompting habits).
-   - Label the app `PAST CHATS EDITION`.
-   - **Never invent fake raw counters** (no fabricated "1,248 prompts" or "14,290 lines of code"). Show relative theme distributions, qualitative milestones, prompting cadence, and funny contrasts grounded in their real history.
-   - Include a working **drag-and-drop file bar** inside the web app so the user can drop `MyActivity.json` (Google Takeout) or Gemini CLI `.jsonl` files anytime to switch to exact numbers.
-
-2. **File attached (`MyActivity.json`, `MyActivity.html`, or Gemini CLI `session-*.jsonl` / `.json`)**:
-   - Parse the uploaded file(s) accurately:
-     - **Gemini CLI**: Deduplicate `message_update` records by message `id` and `toolCalls` by call `id`. Show total tokens (`new input + cached + output + thinking + tool`), cache/new/thinking split, and honest API-equivalent cost (USD per 1M tokens; thinking billed at output rate):
-       - `gemini-4-carbon` / `gemini-4-argon`: $4.00 in / $0.20 cached / $20.00 out
-       - `gemini-4-neon`: $3.00 in / $0.15 cached / $15.00 out
-       - `gemini-4-hydrogen`: $1.50 in / $0.075 cached / $7.50 out
-       - `gemini-3.1-pro` / `gemini-3-pro`: $2.00 in / $0.20 cached / $12.00 out (>200K: $4.00 / $0.40 / $18.00)
-       - `gemini-3.8-flash` / `gemini-3.6-flash` / `gemini-3-flash`: $0.75 in / $0.075 cached / $3.75 out
-       - `gemini-2.5-pro`: $1.25 in / $0.125 cached / $10.00 out (>200K: $2.50 / $0.25 / $15.00)
-       - `gemini-2.5-flash`: $0.30 in / $0.03 cached / $2.50 out
-       - `gemini-2.5-flash-lite`: $0.10 in / $0.01 cached / $0.40 out
-       - `gemini-2.0-flash`: $0.10 in / $0.025 cached / $0.40 out
-     - **Google Takeout**: Filter for `Gemini Apps` / `Prompted:` / `Responded:`, group by `titleUrl` conversation ID or 45-min inactivity gaps, and show Prompts, Conversations, Active Days, Avg Depth, Longest Session, and Busiest Day (never fabricate API cost).
-   - **Privacy**: Never display local file paths, repository names, or project hashes.
-
-3. **Local Gemini CLI (shell access available)**:
-   - Run `python3 wrapped.py wrap` or `python3 wrapped.py card --out gemini-wrapped.png --share`.
-
----
-
-## Step 2 — Multi-Page Spotify Wrapped Web App Design
-
-Build a **single self-contained HTML/CSS/JS interactive web app** (zero external dependencies) with a top **`✦ Story Mode` ↔ `⊞ Full Dashboard`** switcher, defaulting to **Story Mode**:
-
-### Visual Aesthetic
-- Deep midnight obsidian canvas (`#060913` → `#0B1024`) with subtle Gemini aurora radial glows in **Google Blue (`#4285F4`)**, **Electric Cyan (`#38BDF8`)**, **Gemini Indigo (`#7B61FF`)**, **Violet (`#C084FC`)**, and **Neon Pink (`#F472B6`)**.
-- Four-point Gemini sparkle SVG (`✦`) in the header, glassmorphic dark cards (`rgba(15, 23, 42, 0.65)` with crisp `1px` borders), and clean sans + monospace typography.
-- **Tone**: Witty, sharp, affectionate **Spotify Wrapped** energy — playful roasts and funny contrasts grounded in the user's real chats, never a dry corporate report.
-
-### 7 Interactive Story Slides (with top segmented progress bar, `← Back` / `Next →` buttons, and `←` / `→` keyboard support)
-1. **Slide 1 — The Opener**: Animated Gemini sparkle, `"google gemini · wrapped"`, edition badge, and a cheeky 1-sentence hook contrasting two of their wildest real topics.
-2. **Slide 2 — Core Obsessions (or The Big Number)**: Glassmorphic cards for their top real deep-dive themes with horizontal distribution bars (or giant gradient Token/Prompt hero stat + funny scale comparison like *Harry Potter / War and Peace* when file data is provided).
-3. **Slide 3 — Peak Moments & Milestones**: Visual cards for their biggest real projects/breakthroughs (or Busiest Day + zero-filled SVG Daily Activity bar chart if file data is provided) + a playful marathon/obsession callout.
-4. **Slide 4 — Temporal Cadence & Brain OS**: Smooth 24-hour rhythm SVG chart + their real prompting style / debugging pattern + funny time-of-day roast.
-5. **Slide 5 — Funny Highlights & Unhinged Receipts**: 3 Spotify Wrapped superlative cards grounded in their real history:
-   - **Wildest Topic Whiplash** (funniest jump between two unrelated subjects)
-   - **Deepest Rabbit Hole** (their most hyper-specific technical or hobby deep dive)
-   - **Prompting / Politeness Receipt** (witty roast of how they talk to Gemini)
-6. **Slide 6 — Key Archetype Classification**: Bold glowing archetype badge (emoji + tailored title + sharp 2-sentence roast) + 4 KPI / receipt tiles.
-7. **Slide 7 — The Share Finale**: Final punchline + working **1-click Download PNG (`1080×1080`)** via HTML5 `<canvas>`, **Copy Caption** button, and **View Full Dashboard ⊞** button.
-
-### Full Dashboard View (`⊞ Full Dashboard`)
-- Displays the complete single-page visual dashboard (Archetype Classification card, 4–6 KPI cards, Theme/Tool horizontal bar chart, 24-Hour Temporal Cadence SVG chart, Analytical/Roast Take callout, and drag-and-drop `MyActivity.json` / `.jsonl` upgrader).
+## Required Interactive Web App (`<!DOCTYPE html>`, zero external CDNs)
+- **Visual Style:** Midnight obsidian (`#060913` → `#0B1024`) with radial Gemini aurora glows (`#4285F4`, `#38BDF8`, `#7B61FF`, `#C084FC`, `#F472B6`), 4-point Gemini sparkle SVG (`✦`), glassmorphic cards, and playful, witty **Spotify Wrapped** roasts (override any dry/formal default tone).
+- **Top Mode Toggle:** `✦ Story Mode (7 Slides)` (default) ↔ `⊞ Full Dashboard`.
+- **7 Interactive Story Slides** (clickable segmented top progress bar, `← Back` / `Next →` buttons, `←` / `→` arrow keys, distinct gradient per slide):
+  1. **Opener:** Sparkle + `"google gemini · wrapped"` + witty hook contrasting two of their most different real topics.
+  2. **Core Obsessions** (or **The Big Number** if file attached): Top 4 real themes with horizontal distribution bars (or giant gradient token/prompt hero stat + funny scale comparison like *Harry Potter / War and Peace*).
+  3. **Peak Moments & Milestones:** Their 3–4 biggest real breakthroughs (or Busiest Day + SVG Daily Activity bar chart if file attached) + marathon roast.
+  4. **Temporal Cadence & Brain OS:** 24-hour rhythm SVG chart + prompting style & debugging vibe + funny time-of-day roast.
+  5. **Funny Highlights & Receipts:** 3 superlative cards — *Wildest Topic Whiplash*, *Deepest Rabbit Hole*, and *Prompting / Politeness Receipt*.
+  6. **Gemini Archetype:** Big glowing emoji badge + custom archetype title + 2-sentence affectionate roast + 3 receipt tiles.
+  7. **Share Finale:** Closing roast + working **Download 1080×1080 PNG** button (pure HTML5 `<canvas>`), **Copy Caption**, and **Open Full Dashboard ⊞**.
+- **Full Dashboard View:** Single-page overview with Archetype card, KPI tiles, Theme/Tool bar chart, 24-Hour Cadence SVG chart, Roast callout, and drag-and-drop `MyActivity.json` / `.jsonl` file upgrader.
