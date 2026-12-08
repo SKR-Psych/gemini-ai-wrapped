@@ -7,10 +7,14 @@ description: Create a single-file interactive HTML/CSS/JS Spotify Wrapped web ap
 
 **CRITICAL:** Build a **runnable single-file HTML/CSS/JS web application** in **Code Canvas** (NOT a text/Markdown document). Start the Canvas artifact directly with `<!DOCTYPE html>` so the interactive **Preview** renders immediately. Do not output a Markdown report or bullet list.
 
-## Data Rules
-- **No file attached (default — Past Chats Edition):** Populate the app with the user's real **Past Chats / Saved Info** (their actual projects, hobbies, milestones, technical domains, and prompting style). Label it `PAST CHATS EDITION`. **Never invent fake prompt or line counts.** Include a working drag-and-drop file input in the app so they can drop `MyActivity.json` or Gemini CLI `.jsonl` files anytime.
-- **File attached (`MyActivity.json`, `MyActivity.html`, or Gemini CLI `.jsonl`/`.json`):** Parse exact stats (dedup `message_update` by message `id`, `toolCalls` by call `id`; API-equiv cost per 1M tokens: Gemini 4 Carbon/Argon $4/$0.20/$20, 4 Neon $3/$0.15/$15, 4 Hydrogen $1.50/$0.075/$7.50, 3.1 Pro $2/$0.20/$12, 3.8 Flash $0.75/$0.075/$3.75, 2.5 Pro $1.25/$0.125/$10, 2.5 Flash $0.30/$0.03/$2.50; never fabricate API cost for Takeout).
-- **Privacy:** Never show local file paths or private repo hashes.
+## Mandatory 2-Step Execution (NEVER Fabricate Placeholder Users or Fake Stats)
+1. **STEP 1 — RETRIEVE REAL DATA FIRST (before writing any HTML):**
+   - **If a file is attached (`MyActivity.json`, `MyActivity.html`, or Gemini CLI `.jsonl`/`.json`):** Read and parse the exact stats from the file (dedup `message_update` by message `id`, `toolCalls` by call `id`; API-equiv cost per 1M tokens: Gemini 4 Carbon/Argon $4/$0.20/$20, 4 Neon $3/$0.15/$15, 4 Hydrogen $1.50/$0.075/$7.50, 3.1 Pro $2/$0.20/$12, 3.8 Flash $0.75/$0.075/$3.75, 2.5 Pro $1.25/$0.125/$10, 2.5 Flash $0.30/$0.03/$2.50; never fabricate API cost for Takeout).
+   - **If no file is attached:** Actively search/recall the user's **actual Past Chats and Saved Info** first to extract their real name (if known — otherwise just say `"You"`), real projects, real hobbies, real milestones, real technical domains, and real prompting style.
+   - **STRICT ANTI-HALLUCINATION RULE:** **NEVER** invent a fictional user (like `"Alex"`), generic filler topics, or fake prompt/token numbers. Every single topic, milestone, roast, and fact in the HTML app MUST come from the user's actual Past Chats or uploaded file. If neither is available, honestly display a drag-and-drop `MyActivity.json` upload screen instead of fake data.
+   - **Privacy:** Never show local file paths or private repo hashes.
+2. **STEP 2 — BUILD THE HTML WEB APP IN CODE CANVAS:**
+   - Inject ONLY the real retrieved facts from Step 1 into the 7-slide HTML web app below. Label it `PAST CHATS EDITION` when built from Past Chats, and include a working drag-and-drop bar for `MyActivity.json` / Gemini CLI `.jsonl` files.
 
 ## Required Interactive Web App (`<!DOCTYPE html>`, zero external CDNs)
 - **Visual Style:** Midnight obsidian (`#060913` → `#0B1024`) with radial Gemini aurora glows (`#4285F4`, `#38BDF8`, `#7B61FF`, `#C084FC`, `#F472B6`), 4-point Gemini sparkle SVG (`✦`), glassmorphic cards, and playful, witty **Spotify Wrapped** roasts (override any dry/formal default tone).
