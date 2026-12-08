@@ -44,8 +44,11 @@ Never inflate or guess metrics:
   - Deduplicate `message_update` patches by message `id` (keep the latest cumulative token snapshot, never sum incremental snapshots for the same `id`). Deduplicate `toolCalls` by call `id`.
   - **Tokens Processed** = `new_input + cached + output + thought + tool_tokens`. Always show the **cache / new / thinking** split explicitly.
   - **API-Equivalent Cost** (USD per 1M tokens; thinking tokens billed at output rate; Pro >200K input uses long-context tier):
+    - `gemini-4-carbon` / `gemini-4-argon`: $4.00 in / $0.20 cached / $20.00 out
+    - `gemini-4-neon`: $3.00 in / $0.15 cached / $15.00 out
+    - `gemini-4-hydrogen`: $1.50 in / $0.075 cached / $7.50 out
     - `gemini-3.1-pro` / `gemini-3-pro`: $2.00 in / $0.20 cached / $12.00 out (>200K: $4.00 / $0.40 / $18.00)
-    - `gemini-3-flash`: $0.75 in / $0.075 cached / $3.75 out
+    - `gemini-3.8-flash` / `gemini-3.6-flash` / `gemini-3-flash`: $0.75 in / $0.075 cached / $3.75 out
     - `gemini-2.5-pro`: $1.25 in / $0.125 cached / $10.00 out (>200K: $2.50 / $0.25 / $15.00)
     - `gemini-2.5-flash`: $0.30 in / $0.03 cached / $2.50 out
     - `gemini-2.5-flash-lite`: $0.10 in / $0.01 cached / $0.40 out

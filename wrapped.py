@@ -39,9 +39,14 @@ REPO_URL = "github.com/SKR-Psych/gemini-ai-wrapped"
 # Note: Thinking tokens are billed at the output token rate per Gemini API pricing.
 # ---------------------------------------------------------------------------
 MODEL_PRICING: list[tuple[str, tuple[float, float, float, float, float, float]]] = [
+    ("gemini-4-carbon", (4.00, 0.20, 20.00, 4.00, 0.20, 20.00)),
+    ("gemini-4-argon", (4.00, 0.20, 20.00, 4.00, 0.20, 20.00)),
+    ("gemini-4-neon", (3.00, 0.15, 15.00, 3.00, 0.15, 15.00)),
+    ("gemini-4-hydrogen", (1.50, 0.075, 7.50, 1.50, 0.075, 7.50)),
     ("gemini-3.1-pro", (2.00, 0.20, 12.00, 4.00, 0.40, 18.00)),
     ("gemini-3-pro", (2.00, 0.20, 12.00, 4.00, 0.40, 18.00)),
     ("gemini-3.8-flash", (0.75, 0.075, 3.75, 0.75, 0.075, 3.75)),
+    ("gemini-3.6-flash", (0.75, 0.075, 3.75, 0.75, 0.075, 3.75)),
     ("gemini-3-flash", (0.75, 0.075, 3.75, 0.75, 0.075, 3.75)),
     ("gemini-2.5-pro", (1.25, 0.125, 10.00, 2.50, 0.25, 15.00)),
     ("gemini-2.5-flash-lite", (0.10, 0.01, 0.40, 0.10, 0.01, 0.40)),
