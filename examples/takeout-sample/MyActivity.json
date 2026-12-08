@@ -1,0 +1,47 @@
+[
+  {
+    "header": "Gemini Apps",
+    "title": "Prompted: Explain how B-trees balance on deletion with a concrete example.",
+    "titleUrl": "https://gemini.google.com/app/c/conv001",
+    "time": "2026-07-04T10:12:00.000Z",
+    "products": [
+      "Gemini Apps"
+    ]
+  },
+  {
+    "header": "Gemini Apps",
+    "title": "Prompted: Now write a clean Python implementation with unit tests.",
+    "titleUrl": "https://gemini.google.com/app/c/conv001",
+    "time": "2026-07-04T10:28:00.000Z",
+    "products": [
+      "Gemini Apps"
+    ]
+  },
+  {
+    "header": "Gemini Apps",
+    "title": "Prompted: Compare PostgreSQL JSONB indexing strategies for nested arrays.",
+    "titleUrl": "https://gemini.google.com/app/c/conv002",
+    "time": "2026-07-08T22:05:00.000Z",
+    "products": [
+      "Gemini Apps"
+    ]
+  },
+  {
+    "header": "Gemini Apps",
+    "title": "Prompted: Draft a concise RFC for migrating our job queue to Redis Streams.",
+    "titleUrl": "https://gemini.google.com/app/c/conv003",
+    "time": "2026-07-12T14:40:00.000Z",
+    "products": [
+      "Gemini Apps"
+    ]
+  },
+  {
+    "header": "Gemini Apps",
+    "title": "Prompted: Stress-test the failure modes if a consumer crashes mid-ack.",
+    "titleUrl": "https://gemini.google.com/app/c/conv003",
+    "time": "2026-07-12T15:18:00.000Z",
+    "products": [
+      "Gemini Apps"
+    ]
+  }
+]

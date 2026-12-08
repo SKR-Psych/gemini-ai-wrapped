@@ -1,0 +1,53 @@
+{
+  "sessionId": "s2-legacy-json",
+  "projectHash": "secret-beta-repo",
+  "model": "gemini-2.5-pro",
+  "startTime": "2026-06-30T09:00:00Z",
+  "lastUpdated": "2026-06-30T12:15:00Z",
+  "kind": "chat",
+  "messages": [
+    {
+      "id": "s2-m1",
+      "timestamp": "2026-06-30T09:00:00Z",
+      "type": "user",
+      "content": "Debug the async worker pool deadlock."
+    },
+    {
+      "id": "s2-m2",
+      "timestamp": "2026-06-30T12:15:00Z",
+      "type": "gemini",
+      "model": "gemini-2.5-pro",
+      "content": "I'd be happy to help! Found the lock inversion in worker.py.",
+      "thoughts": [
+        {
+          "subject": "Trace locks",
+          "description": "Checking mutex order"
+        }
+      ],
+      "toolCalls": [
+        {
+          "id": "tc3",
+          "name": "run_shell_command",
+          "arguments": {
+            "command": "python -m pytest"
+          }
+        },
+        {
+          "id": "tc4",
+          "name": "run_shell_command",
+          "arguments": {
+            "command": "git diff"
+          }
+        }
+      ],
+      "tokens": {
+        "input": 2000,
+        "cached": 6000,
+        "output": 1000,
+        "thought": 500,
+        "tool": 0,
+        "total": 9500
+      }
+    }
+  ]
+}

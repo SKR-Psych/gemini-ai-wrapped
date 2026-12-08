@@ -1,0 +1,3 @@
+{"type":"session_metadata","sessionId":"demo-04","projectHash":"pulse-api","model":"gemini-2.5-flash","startTime":"2026-07-09T10:00:00Z","lastUpdated":"2026-07-09T11:15:00Z","kind":"chat"}
+{"type":"user","id":"demo-04-u0","timestamp":"2026-07-09T10:00:00Z","content":[{"text":"Let's work on pulse-api."}]}
+{"type":"gemini","id":"demo-04-g1","timestamp":"2026-07-09T10:30:00Z","model":"gemini-2.5-flash","content":[{"text":"Certainly! Here's a breakdown of the OpenAPI schema diff."}],"toolCalls":[{"id":"demo-04-tc1","name":"read_file","arguments":{}},{"id":"demo-04-tc2","name":"edit_file","arguments":{}},{"id":"demo-04-tc3","name":"run_shell_command","arguments":{}}],"tokens":{"input":160000,"cached":3100000,"output":48000,"thought":72000,"tool":14000,"total":3394000}}
