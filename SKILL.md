@@ -66,18 +66,19 @@ Never inflate or guess metrics:
 
 ---
 
-## Step 3 — Visual Design Standard (Canvas Interactive Dashboard)
+## Step 3 — Visual Design Standard (Multi-Page Spotify Wrapped Story + Dashboard)
 
-Always render the dashboard as a **single self-contained HTML file** in **Canvas** (zero external CDN dependencies so it renders reliably offline and exports cleanly):
+Always render the experience as a **single self-contained HTML file** in **Canvas** (zero external CDN dependencies so it renders reliably offline and exports cleanly) with a top **Story Mode ↔ Full Dashboard** toggle, defaulting to **Story Mode**:
 
-- **Theme**: Deep midnight obsidian (`#060913` → `#0B1024`) with subtle radial aurora glows in **Google Blue (`#4285F4`)**, **Electric Cyan (`#38BDF8`)**, **Gemini Indigo (`#7B61FF`)**, and **Violet (`#C084FC`)**.
-- **Header**: Four-point Gemini sparkle SVG (`✦`), `google gemini · wrapped`, active window badge, and **1-click Export PNG (`1080×1080` Square & `1600×900` Wide)** + **Copy Caption** buttons.
-- **Layout**:
-  1. **Drag-and-drop file/folder bar** (supports `MyActivity.json`, `MyActivity.html`, and Gemini CLI `.jsonl`/`.json`).
-  2. **Time-window filter pills** (`All Time`, auto-detected `YYYY-MM` months, `Last 30d`, `Last 90d`).
-  3. **Hero Card**: Large gradient hero number + split progress bar (cache/new/thinking or prompts/conversations).
-  4. **6-Tile KPI Grid** (`repeat(3, minmax(0, 1fr))` glassmorphic cards).
-  5. **Interactive Daily Activity SVG Bar Chart** with hover tooltips and highlighted peak bar.
-  6. **Two-Column Lower Analytics**: **Hourly Rhythm (00:00–23:00)** bar chart + **Top Tools / Top Models / Top Active Days** horizontal bars.
-  7. **Roast / Punchline Callout** with cyan left accent bar.
-- **Canvas PNG Export**: Implement pure HTML5 `<canvas>` export for both `1080×1080` and `1600×900` cards so users can download and share their card in one click.
+- **Theme**: Deep midnight obsidian (`#060913` → `#0B1024`) with distinct vibrant Gemini aurora gradients per slide (**Google Blue `#4285F4`**, **Electric Cyan `#38BDF8`**, **Gemini Indigo `#7B61FF`**, **Violet `#C084FC`**, **Neon Pink `#F472B6`**).
+- **Multi-Page Story Mode (7 Interactive Slides, Spotify Wrapped style)**:
+  - Segmented top progress bar (clickable), `← Back` / `Next →` buttons, and `←` / `→` / `Space` keyboard navigation.
+  - **Slide 1 — The Opener**: *"You & Gemini had quite the run"* + sessions/active-days teaser + playful hook.
+  - **Slide 2 — The Big Number**: Giant gradient hero stat (Tokens Processed or Prompts) + **funny real-world scale comparison** (e.g., *"reading the entire 7-book Harry Potter series X× over"* or *"X copies of War and Peace"*, or *"X coffee chats where Gemini never asked to circle back"*) + cache/thinking split.
+  - **Slide 3 — Peak Obsession**: *"On [Busiest Day], you refused to close the tab"* + peak burst, longest unbroken session, longest streak, mini daily activity bar chart, and marathon roast.
+  - **Slide 4 — Your Internal Clock**: 24-hour rhythm chart + peak hour badge + funny time-of-day callout (Night Owl / Early Builder / Afternoon Sprinter).
+  - **Slide 5 — Top 3 Podium & Politeness Receipt**: `#1 / #2 / #3` podium (top tools, models, or biggest days) + **Politeness Receipt** counting how many times Gemini said *"Great question!"* / *"I'd be happy to help!"* (and roasting it if 0).
+  - **Slide 6 — Your Gemini Archetype**: Deterministic personality badge with emoji + title + roast (e.g. *🦉 The Midnight Refactorer*, *⚡ The Terminal Whisperer*, *🔮 The Overthinker's Patron*, *📦 The Context Hoarder*, *🏃 The Marathon Builder*, *🧠 The Deep-Dive Interrogator*, *✦ The Neon Polymath*) + 3 stat receipt tiles.
+  - **Slide 7 — The Share Finale**: Punchline summary + **1-click Export Square PNG (`1080×1080`)**, **Wide PNG (`1600×900`)**, **Copy Share Caption**, and **Open Full Dashboard ⊞**.
+- **Full Dashboard View**:
+  - Drag-and-drop file/folder bar (`MyActivity.json`, `MyActivity.html`, Gemini CLI `.jsonl`/`.json`), time-window filter pills (`All Time`, `YYYY-MM`, `Last 30d`, `Last 90d`), Hero Card, 6-tile KPI Grid, interactive Daily Activity & Hourly Rhythm charts with hover tooltips, Top Tools/Models breakdown bars, and pure HTML5 `<canvas>` PNG export.
